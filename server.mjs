@@ -244,6 +244,11 @@ function publicState(room) {
     players: room.players.length,
     version: room.version,
     clock: publicClock(room),
+    winner: room.winner || null,
+    drawOfferBy: room.drawOfferBy || null,
+    rematchRequests: room.rematchRequests || [],
+    rematchRoom: room.rematchRoom || null,
+    eloUpdate: room.eloUpdate || null,
     playerNames: room.players.map(p => ({ color: p.color, name: p.name, elo: p.elo }))
   };
 }
@@ -455,7 +460,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { room: roomCode, token, color: 'black', state: publicState(room) });
     }
 
-    const match = url.pathname.match(/^\/rooms\/(\d{6})\/(state|move|leave)$/);
+    const match = url.pathname.match(/^\/rooms\/(\d{6})\/(state|move|leave|resign|draw-offer|draw-accept|draw-decline|rematch)$/);
     if (!match) return send(res, 404, { error: 'Adres bulunamadı.' });
     const [, code, action] = match;
     const room = rooms.get(code);
@@ -463,6 +468,26 @@ const server = http.createServer(async (req, res) => {
     const token = url.searchParams.get('token');
     const player = room.players.find(p => p.token === token);
     if (!player) return send(res, 403, { error: 'Oyuncu anahtarı geçersiz.' });
+
+    function finalizeGame(status, winner) {
+      if (room.clock) {
+        syncClock(room);
+        room.clock.activeColor = null;
+      }
+      room.status = status;
+      room.winner = winner;
+      room.drawOfferBy = null;
+      room.updatedAt = Date.now();
+      room.version++;
+      if (!room.eloApplied && room.players.length === 2) {
+        const white = room.players.find(p => p.color === 'white');
+        const black = room.players.find(p => p.color === 'black');
+        if (white && black && normName(white.name) !== normName(black.name)) {
+          room.eloUpdate = updateElo(white.name, black.name, winner);
+          room.eloApplied = true;
+        }
+      }
+    }
 
     if (req.method === 'GET' && action === 'state') {
       room.updatedAt = Date.now();
@@ -481,6 +506,7 @@ const server = http.createServer(async (req, res) => {
       const now = Date.now();
       room.moves.push({ move: body.move, fen: body.fen, color: player.color, at: now });
       room.fen = body.fen;
+      room.drawOfferBy = null;
       if (room.clock && room.clock.control !== 'unlimited') {
         const movedKey = player.color === 'white' ? 'whiteMs' : 'blackMs';
         room.clock[movedKey] += room.clock.incrementMs;
@@ -489,6 +515,88 @@ const server = http.createServer(async (req, res) => {
       }
       room.version++; room.updatedAt = now;
       return send(res, 200, { ok: true, version: room.version, clock: publicClock(room) });
+    }
+    if (req.method === 'POST' && action === 'resign') {
+      if (room.status !== 'playing') return send(res, 409, { error: 'Oyun devam etmiyor.' });
+      const winner = player.color === 'white' ? 'black' : 'white';
+      finalizeGame('resigned', winner);
+      return send(res, 200, { ok: true, status: 'resigned', winner, eloUpdate: room.eloUpdate || null, state: publicState(room) });
+    }
+    if (req.method === 'POST' && action === 'draw-offer') {
+      if (room.status !== 'playing' || room.players.length !== 2) return send(res, 409, { error: 'Oyun devam etmiyor.' });
+      if (room.drawOfferBy && room.drawOfferBy !== player.color) {
+        finalizeGame('draw', 'draw');
+        return send(res, 200, { ok: true, status: 'draw', winner: 'draw', accepted: true, eloUpdate: room.eloUpdate || null, state: publicState(room) });
+      }
+      room.drawOfferBy = player.color;
+      room.version++; room.updatedAt = Date.now();
+      return send(res, 200, { ok: true, drawOfferBy: room.drawOfferBy, state: publicState(room) });
+    }
+    if (req.method === 'POST' && action === 'draw-accept') {
+      if (room.status !== 'playing') return send(res, 409, { error: 'Oyun devam etmiyor.' });
+      if (!room.drawOfferBy || room.drawOfferBy === player.color) return send(res, 409, { error: 'Aktif beraberlik teklifi yok.' });
+      finalizeGame('draw', 'draw');
+      return send(res, 200, { ok: true, status: 'draw', winner: 'draw', eloUpdate: room.eloUpdate || null, state: publicState(room) });
+    }
+    if (req.method === 'POST' && action === 'draw-decline') {
+      room.drawOfferBy = null;
+      room.version++; room.updatedAt = Date.now();
+      return send(res, 200, { ok: true, state: publicState(room) });
+    }
+    if (req.method === 'POST' && action === 'rematch') {
+      const finished = ['resigned', 'draw', 'timeout', 'checkmate'].includes(room.status);
+      if (!finished || room.players.length !== 2) return send(res, 409, { error: 'Rövanş için oyunun bitmesi gerekir.' });
+      room.rematchRequests = room.rematchRequests || [];
+      if (!room.rematchRequests.includes(player.color)) {
+        room.rematchRequests.push(player.color);
+      }
+      // Her iki oyuncu da rövanş istediyse renkleri değiştirip yeni oda aç
+      if (room.rematchRequests.includes('white') && room.rematchRequests.includes('black')) {
+        if (!room.rematchRoom) {
+          const newCode = makeRoomCode();
+          const prevWhite = room.players.find(p => p.color === 'white');
+          const prevBlack = room.players.find(p => p.color === 'black');
+          const tcId = (room.clock && room.clock.control) || 'unlimited';
+          const newClock = createClock(tcId);
+          if (newClock.control !== 'unlimited') {
+            newClock.activeColor = 'white';
+            newClock.lastTickAt = Date.now();
+          }
+          const newWhiteToken = randomUUID();
+          const newBlackToken = randomUUID();
+          rooms.set(newCode, {
+            players: [
+              { token: newWhiteToken, color: 'white', name: prevBlack.name, elo: getOrCreateProfile(prevBlack.name).elo },
+              { token: newBlackToken, color: 'black', name: prevWhite.name, elo: getOrCreateProfile(prevWhite.name).elo }
+            ],
+            fen: null,
+            moves: [],
+            status: 'playing',
+            isPublic: false,
+            clock: newClock,
+            version: 1,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+          room.rematchRoom = newCode;
+          room.rematchTokens = {
+            [prevBlack.color]: { token: newWhiteToken, color: 'white' },
+            [prevWhite.color]: { token: newBlackToken, color: 'black' }
+          };
+        }
+        const mine = room.rematchTokens[player.color];
+        room.version++; room.updatedAt = Date.now();
+        return send(res, 200, {
+          ok: true,
+          rematchReady: true,
+          room: room.rematchRoom,
+          token: mine.token,
+          color: mine.color,
+          state: publicState(rooms.get(room.rematchRoom))
+        });
+      }
+      room.version++; room.updatedAt = Date.now();
+      return send(res, 200, { ok: true, rematchReady: false, rematchRequests: room.rematchRequests, state: publicState(room) });
     }
     if (req.method === 'POST' && action === 'leave') {
       room.players = room.players.filter(p => p.token !== token);
