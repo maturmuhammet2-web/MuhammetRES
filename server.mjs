@@ -17,6 +17,61 @@ const MAX_BODY = 16 * 1024;
 const STARTING_ELO = 1200;
 const ELO_K = 32;
 
+const TIME_CONTROLS = {
+  bullet: { id: 'bullet', label: '1+0', initialSec: 60, incrementSec: 0 },
+  blitz3: { id: 'blitz3', label: '3+2', initialSec: 180, incrementSec: 2 },
+  blitz5: { id: 'blitz5', label: '5+0', initialSec: 300, incrementSec: 0 },
+  rapid10: { id: 'rapid10', label: '10+0', initialSec: 600, incrementSec: 0 },
+  unlimited: { id: 'unlimited', label: 'Süresiz', initialSec: 0, incrementSec: 0 }
+};
+
+function createClock(controlId) {
+  const tc = TIME_CONTROLS[controlId] || TIME_CONTROLS.unlimited;
+  const initialMs = tc.initialSec * 1000;
+  return {
+    control: tc.id,
+    label: tc.label,
+    initialMs,
+    incrementMs: tc.incrementSec * 1000,
+    whiteMs: initialMs,
+    blackMs: initialMs,
+    activeColor: null,
+    lastTickAt: null,
+    expiredColor: null
+  };
+}
+
+function syncClock(room) {
+  const c = room.clock;
+  if (!c || c.control === 'unlimited' || !c.activeColor || !c.lastTickAt || c.expiredColor) return;
+  const now = Date.now();
+  const elapsed = Math.max(0, now - c.lastTickAt);
+  c.lastTickAt = now;
+  const key = c.activeColor === 'white' ? 'whiteMs' : 'blackMs';
+  c[key] = Math.max(0, c[key] - elapsed);
+  if (c[key] <= 0) {
+    c.expiredColor = c.activeColor;
+    c.activeColor = null;
+    room.status = 'timeout';
+  }
+}
+
+function publicClock(room) {
+  syncClock(room);
+  const c = room.clock;
+  if (!c) return null;
+  return {
+    control: c.control,
+    label: c.label,
+    initialMs: c.initialMs,
+    incrementMs: c.incrementMs,
+    whiteMs: Math.round(c.whiteMs),
+    blackMs: Math.round(c.blackMs),
+    activeColor: c.activeColor,
+    expiredColor: c.expiredColor
+  };
+}
+
 function loadProfiles() {
   try {
     if (!fs.existsSync(STATS_FILE)) return;
@@ -188,6 +243,7 @@ function publicState(room) {
     status: room.status,
     players: room.players.length,
     version: room.version,
+    clock: publicClock(room),
     playerNames: room.players.map(p => ({ color: p.color, name: p.name, elo: p.elo }))
   };
 }
@@ -197,10 +253,13 @@ function listOpenRooms() {
   for (const [code, room] of rooms) {
     if (room.status === 'waiting' && room.players.length === 1) {
       const host = room.players[0];
+      const tc = room.clock || TIME_CONTROLS.unlimited;
       list.push({
         room: code,
         hostName: host.name,
         hostElo: host.elo,
+        timeControl: tc.control || tc.id || 'unlimited',
+        timeLabel: tc.label || 'Süresiz',
         isPublic: room.isPublic !== false,
         createdAt: room.createdAt || room.updatedAt,
         updatedAt: room.updatedAt
@@ -235,9 +294,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/lobby/quick-match') {
       const body = await readBody(req);
       const name = cleanDisplayName(body.playerName || body.name || 'Misafir');
+      const requestedTc = body.timeControl && TIME_CONTROLS[body.timeControl] ? body.timeControl : null;
       const profile = getOrCreateProfile(name);
       const candidates = listOpenRooms()
-        .filter(r => r.isPublic && normName(r.hostName) !== normName(name))
+        .filter(r => r.isPublic && normName(r.hostName) !== normName(name) && (!requestedTc || r.timeControl === requestedTc))
         .sort((a, b) => Math.abs(a.hostElo - profile.elo) - Math.abs(b.hostElo - profile.elo));
 
       if (candidates.length > 0) {
@@ -247,6 +307,10 @@ const server = http.createServer(async (req, res) => {
           const token = randomUUID();
           room.players.push({ token, color: 'black', name: profile.name, elo: profile.elo });
           room.status = 'playing';
+          if (room.clock && room.clock.control !== 'unlimited') {
+            room.clock.activeColor = 'white';
+            room.clock.lastTickAt = Date.now();
+          }
           room.updatedAt = Date.now();
           room.version++;
           return send(res, 200, {
@@ -255,6 +319,8 @@ const server = http.createServer(async (req, res) => {
             token,
             color: 'black',
             status: 'playing',
+            timeControl: picked.timeControl,
+            timeLabel: picked.timeLabel,
             opponent: { name: picked.hostName, elo: picked.hostElo },
             state: publicState(room)
           });
@@ -264,12 +330,14 @@ const server = http.createServer(async (req, res) => {
       // Uygun açık oda yoksa yeni bekleme odası oluştur
       const roomCode = makeRoomCode();
       const token = randomUUID();
+      const clock = createClock(requestedTc || 'unlimited');
       rooms.set(roomCode, {
         players: [{ token, color: 'white', name: profile.name, elo: profile.elo }],
         fen: typeof body.fen === 'string' ? body.fen : null,
         moves: [],
         status: 'waiting',
         isPublic: true,
+        clock,
         version: 0,
         createdAt: Date.now(),
         updatedAt: Date.now()
@@ -279,7 +347,10 @@ const server = http.createServer(async (req, res) => {
         room: roomCode,
         token,
         color: 'white',
-        status: 'waiting'
+        status: 'waiting',
+        timeControl: clock.control,
+        timeLabel: clock.label,
+        clock: publicClock(rooms.get(roomCode))
       });
     }
 
@@ -342,17 +413,27 @@ const server = http.createServer(async (req, res) => {
       const token = randomUUID();
       const hostName = cleanDisplayName(body.playerName || body.name || 'Misafir');
       const profile = getOrCreateProfile(hostName);
+      const clock = createClock(body.timeControl || 'unlimited');
       rooms.set(room, {
         players: [{ token, color: 'white', name: profile.name, elo: profile.elo }],
         fen: typeof body.fen === 'string' ? body.fen : null,
         moves: [],
         status: 'waiting',
         isPublic: body.isPublic !== false,
+        clock,
         version: 0,
         createdAt: Date.now(),
         updatedAt: Date.now()
       });
-      return send(res, 201, { room, token, color: 'white', status: 'waiting' });
+      return send(res, 201, {
+        room,
+        token,
+        color: 'white',
+        status: 'waiting',
+        timeControl: clock.control,
+        timeLabel: clock.label,
+        clock: publicClock(rooms.get(room))
+      });
     }
 
     if (req.method === 'POST' && url.pathname === '/join') {
@@ -365,7 +446,12 @@ const server = http.createServer(async (req, res) => {
       const guestName = cleanDisplayName(body.playerName || body.name || 'Misafir');
       const profile = getOrCreateProfile(guestName);
       room.players.push({ token, color: 'black', name: profile.name, elo: profile.elo });
-      room.status = 'playing'; room.updatedAt = Date.now(); room.version++;
+      room.status = 'playing';
+      if (room.clock && room.clock.control !== 'unlimited') {
+        room.clock.activeColor = 'white';
+        room.clock.lastTickAt = Date.now();
+      }
+      room.updatedAt = Date.now(); room.version++;
       return send(res, 200, { room: roomCode, token, color: 'black', state: publicState(room) });
     }
 
@@ -384,13 +470,25 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && action === 'move') {
       const body = await readBody(req);
+      syncClock(room);
+      if (room.status === 'timeout') {
+        return send(res, 409, { error: 'Süre doldu!', expiredColor: room.clock.expiredColor, clock: publicClock(room) });
+      }
       if (room.status !== 'playing' || room.players.length !== 2) return send(res, 409, { error: 'İkinci oyuncu bekleniyor.' });
       if (!body.move || typeof body.move !== 'object' || typeof body.fen !== 'string') return send(res, 400, { error: 'Hamle ve FEN bilgisi gerekli.' });
       const expected = room.moves.length ? (room.moves.at(-1).color === 'white' ? 'black' : 'white') : 'white';
       if (player.color !== expected) return send(res, 409, { error: 'Şu anda sıra rakipte.' });
-      room.moves.push({ move: body.move, fen: body.fen, color: player.color, at: Date.now() });
-      room.fen = body.fen; room.version++; room.updatedAt = Date.now();
-      return send(res, 200, { ok: true, version: room.version });
+      const now = Date.now();
+      room.moves.push({ move: body.move, fen: body.fen, color: player.color, at: now });
+      room.fen = body.fen;
+      if (room.clock && room.clock.control !== 'unlimited') {
+        const movedKey = player.color === 'white' ? 'whiteMs' : 'blackMs';
+        room.clock[movedKey] += room.clock.incrementMs;
+        room.clock.activeColor = player.color === 'white' ? 'black' : 'white';
+        room.clock.lastTickAt = now;
+      }
+      room.version++; room.updatedAt = now;
+      return send(res, 200, { ok: true, version: room.version, clock: publicClock(room) });
     }
     if (req.method === 'POST' && action === 'leave') {
       room.players = room.players.filter(p => p.token !== token);
