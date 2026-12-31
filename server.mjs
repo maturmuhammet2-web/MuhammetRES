@@ -10,6 +10,8 @@ const STATS_FILE = path.join(DATA_DIR, 'stats.json');
 
 const rooms = new Map();
 const profiles = new Map(); // normalizedName -> { id, name, elo, wins, losses, draws, trophies: [], updatedAt }
+const matchQueue = []; // { ticket, name, norm, elo, timeControl, joinedAt }
+const matchTickets = new Map(); // ticket -> { matched: true, room, token, color, opponent, timeControl, timeLabel, at }
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
@@ -288,6 +290,124 @@ const server = http.createServer(async (req, res) => {
         openRooms: listOpenRooms().length,
         players: profiles.size
       });
+    }
+
+    // --- Otomatik Eşleşme Kuyruğu (oda kurmadan anında rakip bulma) ---
+    if (req.method === 'POST' && url.pathname === '/api/queue/join') {
+      const body = await readBody(req);
+      const name = cleanDisplayName(body.playerName || body.name || 'Misafir');
+      const norm = normName(name);
+      const tcId = body.timeControl && TIME_CONTROLS[body.timeControl] ? body.timeControl : 'unlimited';
+      const profile = getOrCreateProfile(name);
+
+      // Aynı oyuncunun eski kuyruk kaydını temizle
+      for (let i = matchQueue.length - 1; i >= 0; i--) {
+        if (matchQueue[i].norm === norm) matchQueue.splice(i, 1);
+      }
+
+      // Aynı zaman kontrolünde bekleyen en yakın ELO'lu rakibi bul
+      let bestIdx = -1;
+      let bestDiff = Infinity;
+      for (let i = 0; i < matchQueue.length; i++) {
+        const entry = matchQueue[i];
+        if (entry.timeControl !== tcId || entry.norm === norm) continue;
+        const diff = Math.abs(entry.elo - profile.elo);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestIdx = i;
+        }
+      }
+
+      if (bestIdx >= 0) {
+        const opponent = matchQueue.splice(bestIdx, 1)[0];
+        const roomCode = makeRoomCode();
+        const whiteToken = randomUUID();
+        const blackToken = randomUUID();
+        const clock = createClock(tcId);
+        if (clock.control !== 'unlimited') {
+          clock.activeColor = 'white';
+          clock.lastTickAt = Date.now();
+        }
+        const room = {
+          players: [
+            { token: whiteToken, color: 'white', name: opponent.name, elo: opponent.elo },
+            { token: blackToken, color: 'black', name: profile.name, elo: profile.elo }
+          ],
+          fen: null,
+          moves: [],
+          status: 'playing',
+          isPublic: false,
+          clock,
+          version: 1,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        rooms.set(roomCode, room);
+
+        const myTicket = randomUUID();
+        const state = publicState(room);
+        matchTickets.set(opponent.ticket, {
+          matched: true,
+          room: roomCode,
+          token: whiteToken,
+          color: 'white',
+          timeControl: clock.control,
+          timeLabel: clock.label,
+          opponent: { name: profile.name, elo: profile.elo },
+          state,
+          at: Date.now()
+        });
+        return send(res, 200, {
+          ok: true,
+          matched: true,
+          waiting: false,
+          ticket: myTicket,
+          room: roomCode,
+          token: blackToken,
+          color: 'black',
+          timeControl: clock.control,
+          timeLabel: clock.label,
+          opponent: { name: opponent.name, elo: opponent.elo },
+          state
+        });
+      }
+
+      const ticket = randomUUID();
+      matchQueue.push({ ticket, name: profile.name, norm, elo: profile.elo, timeControl: tcId, joinedAt: Date.now() });
+      const tc = TIME_CONTROLS[tcId];
+      return send(res, 200, {
+        ok: true,
+        matched: false,
+        waiting: true,
+        ticket,
+        timeControl: tc.id,
+        timeLabel: tc.label,
+        position: matchQueue.length
+      });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/queue/status') {
+      const ticket = url.searchParams.get('ticket');
+      if (!ticket) return send(res, 400, { error: 'ticket parametresi gerekli.' });
+      const hit = matchTickets.get(ticket);
+      if (hit) {
+        matchTickets.delete(ticket);
+        return send(res, 200, { ok: true, ...hit });
+      }
+      const idx = matchQueue.findIndex(e => e.ticket === ticket);
+      if (idx >= 0) {
+        return send(res, 200, { ok: true, matched: false, waiting: true, position: idx + 1 });
+      }
+      return send(res, 404, { error: 'Kuyruk bileti bulunamadı.' });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/queue/leave') {
+      const body = await readBody(req);
+      const ticket = body.ticket;
+      const idx = matchQueue.findIndex(e => e.ticket === ticket);
+      if (idx >= 0) matchQueue.splice(idx, 1);
+      if (ticket) matchTickets.delete(ticket);
+      return send(res, 200, { ok: true });
     }
 
     // --- Açık Lobi & Hızlı Eşleşme ---
