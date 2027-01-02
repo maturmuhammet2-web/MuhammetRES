@@ -422,6 +422,33 @@
           ]
         },
         {
+          id: 'atk_e6',
+          kind: 'attack_var',
+          labelTr: 'Sapma (5... e6)',
+          labelEn: 'Deviation (5... e6)',
+          playerSide: 'w',
+          isMateLine: false,
+          blockedMate: true,
+          deviationPly: 9,
+          attackPlanTr: 'Rakip 5... e6 ile açmazı kapattı. 6. Af3 ile gelişimi hızlandır ve d5/c4 merkez kontrolüyle saldırı avantajını sürdür.',
+          attackPlanEn: 'Opponent blocked the pin with 5... e6. Develop with 6. Nf3 and keep central pressure.',
+          descTr: 'Saldırı Notu: Rakip 5... e6 ile boğmaca matını engellerse 6. Af3 ile gelişim üstünlüğünü koru.',
+          descEn: 'Attack Note: If Black stops the smothered mate with 5... e6, develop with 6. Nf3 and keep your edge.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonuyla başlar.', en: 'White plays e4.' },
+            { uci: 'c7c6', san: '1... c6', tr: 'Caro-Kann Savunması.', en: 'Caro-Kann Defense.' },
+            { uci: 'd2d4', san: '2. d4', tr: 'Merkez kontrolü.', en: 'Central space.' },
+            { uci: 'd7d5', san: '2... d5', tr: 'Siyah merkeze saldırır.', en: 'Black challenges e4.' },
+            { uci: 'b1c3', san: '3. Ac3', tr: 'Beyaz e4 piyonunu korur.', en: 'White defends e4.' },
+            { uci: 'd5e4', san: '3... dxe4', tr: 'Siyah piyonu alır.', en: 'Black captures.' },
+            { uci: 'c3e4', san: '4. Axe4', tr: 'At e4 karesinde merkezleşir.', en: 'Knight centralizes.' },
+            { uci: 'b8d7', san: '4... Ad7', tr: 'Siyah diğer atı hazırlar.', en: 'Black prepares Ngf6.' },
+            { uci: 'd1e2', san: '5. Ve2', tr: 'Ad6# boğmaca matı tehdidi kuruldu.', en: 'Nd6# threat is set.' },
+            { uci: 'e7e6', san: '5... e6', tr: 'SAPMA NOKTASI! Siyah açmazı kapatarak matı engelledi.', en: 'DEVIATION POINT! Black blocks the pin and stops mate.' },
+            { uci: 'g1f3', san: '6. Af3', tr: 'Saldırı devam planı: Af3/g3/Fg2 ve kısa rok ile güçlü merkez oyunu.', en: 'Continuation plan: develop Nf3/g3/Bg2 and castle.' }
+          ]
+        },
+        {
           id: 'def_e6',
           kind: 'defense',
           labelTr: 'Savunma (5... e6)',
@@ -511,6 +538,30 @@
           ]
         },
         {
+          id: 'atk_nxd4',
+          kind: 'attack_var',
+          labelTr: 'Sapma (4. Axd4)',
+          labelEn: 'Deviation (4. Nxd4)',
+          playerSide: 'b',
+          isMateLine: false,
+          blockedMate: true,
+          deviationPly: 6,
+          attackPlanTr: 'Rakip 4. Axd4 ile tuzağı reddetti. 4... exd4 sonrası c3 hamlesine karşı d6/Vf6/Af6 ile gelişimi tamamla ve merkezde oyunda kal.',
+          attackPlanEn: 'Opponent refused the trap with 4. Nxd4. Recapture 4... exd4 and complete development with d6/Nf6.',
+          descTr: 'Saldırı Notu: Rakip 4. Axd4 alırsa hızlı gelişim ve merkez mücadelesine geç.',
+          descEn: 'Attack Note: If White takes 4. Nxd4, recapture and transition to active development.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonuyla başlar.', en: 'White plays e4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah e5 oynar.', en: 'Black plays e5.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'Beyaz e5 piyonuna saldırır.', en: 'White attacks e5.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah piyonu korur.', en: 'Black defends e5.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'İtalyan Açılışı.', en: 'Italian Game.' },
+            { uci: 'c6d4', san: '3... Ad4', tr: 'Blackburn tuzağı kuruldu.', en: 'Trap is set.' },
+            { uci: 'f3d4', san: '4. Axd4', tr: 'SAPMA NOKTASI! Beyaz yemi almadı ve atı kırıştı.', en: 'DEVIATION POINT! White avoids the trap and takes the knight.' },
+            { uci: 'e5d4', san: '4... exd4', tr: 'Saldırı devam planı: piyonu geri al, ardından d6 ve Af6 ile geliş.', en: 'Continuation plan: recapture with the pawn and develop with d6/Nf6.' }
+          ]
+        },
+        {
           id: 'def_nxd4',
           kind: 'defense',
           labelTr: 'Savunma (4. Axd4!)',
@@ -597,6 +648,34 @@
             { uci: 'b4c3', san: '7... Fxc3', tr: 'Siyah fili alarak beyaz veziri tuzağa çeker.', en: 'Black removes the defender.' },
             { uci: 'd2c3', san: '8. Vxc3', tr: 'Beyaz veziriyle geri alır ama arka sırayı boş bırakır.', en: 'White recaptures but leaves the back rank undefended.' },
             { uci: 'b2c1', san: '8... Vc1#', tr: 'ŞAH MAT! Siyah vezir arka sıradan c1 karesinde mat eder!', en: 'CHECKMATE! The queen mates on the back rank at c1!' }
+          ]
+        },
+        {
+          id: 'atk_nc3',
+          kind: 'attack_var',
+          labelTr: 'Sapma (6. Ac3)',
+          labelEn: 'Deviation (6. Nc3)',
+          playerSide: 'b',
+          isMateLine: false,
+          blockedMate: true,
+          deviationPly: 10,
+          attackPlanTr: 'Rakip 6. Ac3 ile Fc3 açmazından kaçtı. 6... Fb4 ile baskıyı sürdür, 7. Kb1 sonrası veziri 7... Va3 karesine çekerek aktif kal.',
+          attackPlanEn: 'Opponent avoided the Bc3 pin with 6. Nc3. Keep pressure with 6... Bb4 and retreat actively with 7... Qa3.',
+          descTr: 'Saldırı Notu: Rakip 6. Ac3 oynarsa 6... Fb4 ile baskıyı sürdür.',
+          descEn: 'Attack Note: If White plays 6. Nc3, maintain active pressure with 6... Bb4.',
+          plies: [
+            { uci: 'd2d4', san: '1. d4', tr: 'Beyaz d4 ile başlar.', en: 'White plays d4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Englund Gambiti.', en: 'Englund Gambit.' },
+            { uci: 'd4e5', san: '2. dxe5', tr: 'Beyaz piyonu alır.', en: 'White takes.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'e5 piyonuna saldırı.', en: 'Attacks e5.' },
+            { uci: 'g1f3', san: '3. Af3', tr: 'Beyaz piyonu korur.', en: 'Defends e5.' },
+            { uci: 'd8e7', san: '3... Ve7', tr: 'Vezir b4 şahını hazırlar.', en: 'Prepares Qb4+.' },
+            { uci: 'c1f4', san: '4. Ff4', tr: 'Beyaz gelişir.', en: 'Develops bishop.' },
+            { uci: 'e7b4', san: '4... Vb4+', tr: 'Çatal şah!', en: 'Triple fork check!' },
+            { uci: 'f4d2', san: '5. Fd2', tr: 'Şah kapatılır.', en: 'Blocks check.' },
+            { uci: 'b4b2', san: '5... Vxb2', tr: 'b2 piyonu alınır.', en: 'Captures b2.' },
+            { uci: 'b1c3', san: '6. Ac3', tr: 'SAPMA NOKTASI! Beyaz 6. Fc3 tuzağına düşmedi.', en: 'DEVIATION POINT! White avoids the 6. Bc3 pin trap.' },
+            { uci: 'f8b4', san: '6... Fb4', tr: 'Saldırı devam planı: c3 atını açmaza alıp aktif baskıyı sürdür.', en: 'Continuation plan: pin the c3 knight and keep pressure.' }
           ]
         },
         {
@@ -1049,7 +1128,7 @@
     if (op.variations.length > 1) {
       var vwrap = el('div', 'om-var-section');
       var vhead = el('div', 'om-var-head');
-      vhead.appendChild(el('span', 'om-var-title', T('Saldırı Varyasyonları & Alternatif Planlar', 'Attacking Variations & Plans')));
+      vhead.appendChild(el('span', 'om-var-title', T('Hat Seçimi', 'Choose Line')));
       var firstAtkIdx = -1;
       for (var ai = 0; ai < op.variations.length; ai++) {
         if (op.variations[ai].kind === 'attack_var') { firstAtkIdx = ai; break; }
@@ -1075,26 +1154,39 @@
       }
       vwrap.appendChild(vhead);
 
-      var vbar = el('div', 'om-var-bar');
-      op.variations.forEach(function (vr, idx) {
-        var isDone = !!done[op.id + ':' + vr.id];
-        var pill = el('button', 'om-var-pill kind-' + vr.kind + (idx === activeVarIdx ? ' active' : ''));
-        pill.type = 'button';
-        pill.textContent = kindIcon(vr.kind) + ' ' + (isEN() ? vr.labelEn : vr.labelTr) + (isDone ? ' ✓' : '');
-        pill.onclick = function () {
-          clearReplyTimer();
-          activeVarIdx = idx;
-          ply = 0;
-          flipped = vr.playerSide === 'b';
-          selectedSq = null;
-          hintShown = false;
-          wrongWarn = false;
-          render();
-          if (mode === 'practice' && vr.playerSide === 'b') queueOpponentMove();
-        };
-        vbar.appendChild(pill);
+      var groups = [
+        { key: 'mate', title: T('⚔ Ana Hat', '⚔ Main Line'), match: function (k) { return k === 'mate'; } },
+        { key: 'attack', title: T('🔥 Saldırı Varyasyonları', '🔥 Attacking Variations'), match: function (k) { return k === 'attack_var' || k === 'variation'; } },
+        { key: 'defense', title: T('🛡 Savunma Hattı', '🛡 Defense'), match: function (k) { return k === 'defense'; } }
+      ];
+      groups.forEach(function (g) {
+        var items = [];
+        op.variations.forEach(function (vr, idx) { if (g.match(vr.kind)) items.push({ vr: vr, idx: idx }); });
+        if (!items.length) return;
+        var grow = el('div', 'om-var-group');
+        grow.appendChild(el('span', 'om-var-group-label', g.title));
+        var gbar = el('div', 'om-var-bar');
+        items.forEach(function (it) {
+          var isDone = !!done[op.id + ':' + it.vr.id];
+          var pill = el('button', 'om-var-pill kind-' + it.vr.kind + (it.idx === activeVarIdx ? ' active' : ''));
+          pill.type = 'button';
+          pill.textContent = (isEN() ? it.vr.labelEn : it.vr.labelTr) + (isDone ? ' ✓' : '');
+          pill.onclick = function () {
+            clearReplyTimer();
+            activeVarIdx = it.idx;
+            ply = 0;
+            flipped = it.vr.playerSide === 'b';
+            selectedSq = null;
+            hintShown = false;
+            wrongWarn = false;
+            render();
+            if (mode === 'practice' && it.vr.playerSide === 'b') queueOpponentMove();
+          };
+          gbar.appendChild(pill);
+        });
+        grow.appendChild(gbar);
+        vwrap.appendChild(grow);
       });
-      vwrap.appendChild(vbar);
       body.appendChild(vwrap);
     }
 
