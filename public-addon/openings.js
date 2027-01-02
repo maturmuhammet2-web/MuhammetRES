@@ -153,7 +153,7 @@
         },
         {
           id: 'def_qe7',
-          kind: 'variation',
+          kind: 'defense',
           labelTr: 'Savunma (3... Ve7)',
           labelEn: 'Defense (3... Qe7)',
           playerSide: 'b',
@@ -706,7 +706,7 @@
         },
         {
           id: 'var_qd5',
-          kind: 'variation',
+          kind: 'defense',
           labelTr: 'Erken Savunma (4. Vd5)',
           labelEn: 'Early Refute (4. Qd5)',
           playerSide: 'w',
