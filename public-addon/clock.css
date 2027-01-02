@@ -53,12 +53,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 18px;
-  border-radius: 10px;
+  padding: 11px 14px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #262421;
   color: #f5f5f5;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -122,32 +122,32 @@
 /* Chess.com tarzı köşe saat rozetleri (maç sırasında) */
 .ck-badge {
   position: fixed;
-  right: 12px;
+  right: 10px;
   z-index: 9985;
-  min-width: 82px;
-  padding: 7px 12px;
-  border-radius: 6px;
+  min-width: 60px;
+  padding: 4px 8px;
+  border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: #262421;
   color: #9e9b97;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-align: center;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   display: none;
 }
 .ck-badge.visible {
   display: block;
 }
 .ck-badge-top {
-  top: 96px;
+  top: 92px;
 }
 .ck-badge-bottom {
-  bottom: 74px;
+  bottom: 72px;
 }
 .ck-badge.active {
   background: #ffffff;
