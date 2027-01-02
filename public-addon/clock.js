@@ -194,6 +194,21 @@
     });
     document.body.appendChild(panel);
     updateUI();
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn || panel.contains(btn) || btn === fab) return;
+      if (btn.closest('.om-backdrop') || btn.closest('.hs-bg')) return;
+      var txt = (btn.textContent || '').trim();
+      if (/^(başlat|start|maça başla)/i.test(txt)) {
+        var p = getPreset();
+        if (p.id !== 'off') {
+          resetClock();
+          panel.classList.add('open');
+          startClock();
+        }
+      }
+    }, true);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
