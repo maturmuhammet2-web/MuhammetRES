@@ -1,4 +1,4 @@
-/* Satranç — Chess.com Tarzı Yeni Oyun & Oyun Saati */
+/* Satranç — Chess.com Tarzı Yeni Oyun & Tahta Yanı Oyun Saati */
 (function () {
   if (window.__satrancClockLoaded) return;
   window.__satrancClockLoaded = true;
@@ -36,7 +36,7 @@
   var ac = null;
   var bypassStart = false;
   var pendingStartBtn = null;
-  var panel = null, topBadge = null, botBadge = null, flagBanner = null;
+  var panel = null, dock = null, bBadge = null, wBadge = null, flagBanner = null;
 
   function beep(low) {
     try {
@@ -110,26 +110,54 @@
     updateUI();
   }
 
+  /* "Sıra: Beyaz" / "Sıra: Siyah" satırını bulup saatleri hemen sağına yerleştir */
+  function attachDock() {
+    if (!dock) return false;
+    var els = document.querySelectorAll('div, p, span, h2, h3');
+    var target = null;
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (panel && panel.contains(el)) continue;
+      if (dock.contains(el)) continue;
+      var txt = (el.textContent || '').trim();
+      if (/^(Sıra:|Turn:)\s*(Beyaz|Siyah|White|Black)/i.test(txt) && el.children.length <= 3) {
+        target = el;
+        break;
+      }
+    }
+    if (!target) {
+      if (dock.parentNode) dock.parentNode.removeChild(dock);
+      return false;
+    }
+    target.style.display = 'flex';
+    target.style.alignItems = 'center';
+    target.style.justifyContent = 'space-between';
+    target.style.gap = '8px';
+    target.style.width = '100%';
+    if (dock.parentNode !== target) target.appendChild(dock);
+    return true;
+  }
+
   function updateUI() {
     var p = getPreset();
     var timed = p.id !== 'off';
+    var inGame = attachDock();
 
-    if (topBadge && botBadge) {
-      var show = state.visible && timed;
-      topBadge.classList.toggle('visible', show);
-      botBadge.classList.toggle('visible', show);
-      topBadge.textContent = fmt(state.b);
-      botBadge.textContent = fmt(state.w);
-      topBadge.classList.toggle('active', show && state.turn === 'b' && !state.flagged);
-      botBadge.classList.toggle('active', show && state.turn === 'w' && !state.flagged);
-      topBadge.classList.toggle('low', show && state.b > 0 && state.b <= 10);
-      botBadge.classList.toggle('low', show && state.w > 0 && state.w <= 10);
+    if (dock && bBadge && wBadge) {
+      var show = inGame && state.visible && timed;
+      dock.classList.toggle('visible', show);
+      bBadge.textContent = '♚ ' + fmt(state.b);
+      wBadge.textContent = '♔ ' + fmt(state.w);
+      bBadge.classList.toggle('active', show && state.turn === 'b' && !state.flagged);
+      wBadge.classList.toggle('active', show && state.turn === 'w' && !state.flagged);
+      bBadge.classList.toggle('low', show && state.b > 0 && state.b <= 10);
+      wBadge.classList.toggle('low', show && state.w > 0 && state.w <= 10);
     }
     if (flagBanner) {
-      if (state.flagged === 'w') {
+      if (inGame && state.flagged === 'w') {
         flagBanner.textContent = 'Süre Doldu — Siyah Kazandı';
         flagBanner.classList.add('show');
-      } else if (state.flagged === 'b') {
+      } else if (inGame && state.flagged === 'b') {
         flagBanner.textContent = 'Süre Doldu — Beyaz Kazandı';
         flagBanner.classList.add('show');
       } else {
@@ -146,24 +174,26 @@
   }
 
   function build() {
-    // Chess.com tarzı iki köşe saat rozeti (maçta görünür, YouTube butonuna değmez)
-    topBadge = document.createElement('button');
-    topBadge.type = 'button';
-    topBadge.className = 'ck-badge ck-badge-top';
-    topBadge.onclick = function () { if (state.turn === 'b') switchTurn(); else startClock(); };
-    document.body.appendChild(topBadge);
+    dock = document.createElement('span');
+    dock.className = 'ck-inline-dock';
 
-    botBadge = document.createElement('button');
-    botBadge.type = 'button';
-    botBadge.className = 'ck-badge ck-badge-bottom';
-    botBadge.onclick = function () { if (state.turn === 'w') switchTurn(); else startClock(); };
-    document.body.appendChild(botBadge);
+    bBadge = document.createElement('button');
+    bBadge.type = 'button';
+    bBadge.className = 'ck-badge';
+    bBadge.onclick = function (e) { e.stopPropagation(); if (state.turn === 'b') switchTurn(); else startClock(); };
+
+    wBadge = document.createElement('button');
+    wBadge.type = 'button';
+    wBadge.className = 'ck-badge';
+    wBadge.onclick = function (e) { e.stopPropagation(); if (state.turn === 'w') switchTurn(); else startClock(); };
+
+    dock.appendChild(wBadge);
+    dock.appendChild(bBadge);
 
     flagBanner = document.createElement('div');
     flagBanner.className = 'ck-flag-banner';
     document.body.appendChild(flagBanner);
 
-    // Chess.com tarzı "Yeni Oyun" ekranı (Başlat'a basınca açılır)
     panel = document.createElement('div');
     panel.className = 'ck-panel';
     panel.innerHTML =
@@ -182,7 +212,7 @@
       }).join('') +
       '  </div>' +
       '  <button type="button" class="ck-start-btn" id="ck-go">Oyunu Başlatın</button>' +
-      '  <p class="ck-note">Maç başladığında saatler sağ köşede görünür.</p>' +
+      '  <p class="ck-note">Maç başlayınca saatler tahtanın hemen altında sağda görünür.</p>' +
       '</div>';
 
     var presetsEl = panel.querySelector('#ck-presets');
@@ -217,7 +247,10 @@
         pendingStartBtn = null;
         bypassStart = true;
         btnToClick.click();
-        setTimeout(function () { bypassStart = false; }, 100);
+        setTimeout(function () {
+          bypassStart = false;
+          updateUI();
+        }, 180);
       }
     };
     document.body.appendChild(panel);
@@ -226,9 +259,24 @@
     document.addEventListener('click', function (e) {
       if (bypassStart) return;
       var btn = e.target && e.target.closest ? e.target.closest('button') : null;
-      if (!btn || panel.contains(btn) || btn === topBadge || btn === botBadge) return;
+      if (!btn || panel.contains(btn) || (dock && dock.contains(btn))) return;
       if (btn.closest('.om-backdrop') || btn.closest('.hs-bg')) return;
       var txt = (btn.textContent || '').trim();
+      if (/^(ana menü|main menu)/i.test(txt)) {
+        stopLoop();
+        state.visible = false;
+        setTimeout(updateUI, 120);
+        return;
+      }
+      if (/^(yeni oyun|new game)/i.test(txt)) {
+        resetClock();
+        if (getPreset().id !== 'off') {
+          state.visible = true;
+          startClock();
+        }
+        setTimeout(updateUI, 120);
+        return;
+      }
       if (/^(başlat|start|maça başla)/i.test(txt)) {
         e.preventDefault();
         e.stopPropagation();
@@ -238,6 +286,10 @@
         updateUI();
       }
     }, true);
+
+    setInterval(function () {
+      if (state.visible) updateUI();
+    }, 600);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);

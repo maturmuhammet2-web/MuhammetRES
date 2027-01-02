@@ -1,4 +1,4 @@
-/* Satranç — Chess.com Tarzı Yeni Oyun & Köşe Saat Rozetleri */
+/* Satranç — Chess.com Tarzı Yeni Oyun & Tahta Yanı Saat Rozetleri */
 
 /* Chess.com tarzı "Yeni Oyun" tam ekran katmanı (Başlat'a basınca açılır) */
 .ck-panel {
@@ -84,8 +84,8 @@
   background: #262421;
   color: #d6d3d1;
   border-radius: 8px;
-  padding: 12px 6px;
-  font-size: 14px;
+  padding: 11px 6px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   text-align: center;
@@ -97,13 +97,13 @@
 }
 .ck-start-btn {
   width: 100%;
-  padding: 16px;
+  padding: 15px;
   border-radius: 10px;
   border: none;
   background: #81b64c;
   box-shadow: 0 4px 0 #5d9948;
   color: #ffffff;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
   cursor: pointer;
   margin-top: 4px;
@@ -119,35 +119,35 @@
   text-align: center;
 }
 
-/* Chess.com tarzı köşe saat rozetleri (maç sırasında) */
+/* Tahtanın hemen sağ altındaki kompakt saat grubu ("Sıra: Beyaz" satırının sağında) */
+.ck-inline-dock {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.ck-inline-dock.visible {
+  display: inline-flex;
+}
 .ck-badge {
-  position: fixed;
-  right: 10px;
-  z-index: 9985;
-  min-width: 60px;
-  padding: 4px 8px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-width: 54px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   background: #262421;
-  color: #9e9b97;
+  color: #a8a5a1;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
+  line-height: 1.1;
   text-align: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  display: none;
-}
-.ck-badge.visible {
-  display: block;
-}
-.ck-badge-top {
-  top: 92px;
-}
-.ck-badge-bottom {
-  bottom: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
 }
 .ck-badge.active {
   background: #ffffff;
@@ -162,12 +162,12 @@
 }
 @keyframes ckPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
-  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
 }
 
 .ck-flag-banner {
   position: fixed;
-  top: 96px;
+  top: 72px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10060;
