@@ -1,9 +1,9 @@
-/* Satranç — En İyi Açılış Matları & Tuzaklar (İnteraktif Öğretici + Pratik Modu) */
+/* Satranç — En İyi Açılış Matları, Karşı Savunmalar & Varyasyonlar (Öğretici + Pratik) */
 (function () {
   if (window.__satrancOpeningsLoaded) return;
   window.__satrancOpeningsLoaded = true;
 
-  var DONE_KEY = 'satranc-openings-done';
+  var DONE_KEY = 'satranc-openings-done-v2';
   var START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w';
   var PIECE_SYM = {
     k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟',
@@ -15,22 +15,20 @@
     try { l = window.__lang || localStorage.getItem('satranc-lang') || 'tr'; } catch (e) { l = 'tr'; }
     return /^en/i.test(l) ? 'en' : 'tr';
   }
-
   function isEN() { return getLang() === 'en'; }
-
   function T(tr, en) { return isEN() ? en : tr; }
 
   function loadDone() {
     try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {}; }
     catch (e) { return {}; }
   }
-  function markDone(id) {
+  function markDone(opId, varId) {
     var d = loadDone();
-    d[id] = true;
+    d[opId + ':' + varId] = true;
     try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {}
   }
 
-  /* 6 Popüler Açılış Matı & Tuzağı (hepsi yasal hamle ve gerçek mat olarak doğrulandı) */
+  /* 6 Açılış + 17 Doğrulanmış Hat (Mat, Karşı Savunma ve Varyasyonlar) */
   var OPENINGS = [
     {
       id: 'scholars',
@@ -40,16 +38,66 @@
       movesCount: 4,
       diff: 'easy',
       playerSide: 'w',
-      descTr: 'Satrançtaki en meşhur hızlı mat. Vezir ve filin f7 karesine ortak saldırısıyla kurulur.',
-      descEn: 'The most famous quick mate, uniting queen and bishop on the weak f7 square.',
-      plies: [
-        { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonunu iki kare ilerletip vezir ve filin yolunu açar.', en: 'White opens the center and frees the queen and bishop.' },
-        { uci: 'e7e5', san: '1... e5', tr: 'Siyah aynı şekilde merkezde yer tutarak yanıt verir.', en: 'Black mirrors the move to contest the center.' },
-        { uci: 'd1h5', san: '2. Vh5', tr: 'Vezir hızla h5 karesine çıkarak e5 piyonuna ve zayıf f7 karesine baskı yapar.', en: 'The queen attacks e5 and eyes the weak f7 square.' },
-        { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah e5 piyonunu korur, ancak vezirin f7 üzerindeki tehdidi devam eder.', en: 'Black defends e5, but the f7 threat remains.' },
-        { uci: 'f1c4', san: '3. Fc4', tr: 'Fil c4 karesinden f7 piyonuna nişan alır. Şimdi Vxf7# mat tehdidi var!', en: 'The bishop aims at f7, creating an immediate mate threat.' },
-        { uci: 'g8f6', san: '3... Af6??', tr: 'Siyah büyük hata yaparak veziri kovalamaya çalışır; f7 karesini korumasız bırakır.', en: 'Black chases the queen and forgets to defend f7.' },
-        { uci: 'h5f7', san: '4. Vxf7#', tr: 'ŞAH MAT! Vezir c4 filinin koruması altında f7 karesinden mat eder.', en: 'CHECKMATE! The queen mates on f7, protected by the bishop on c4.' }
+      variations: [
+        {
+          id: 'main',
+          kind: 'mate',
+          labelTr: 'Mat Hattı',
+          labelEn: 'Mate Line',
+          playerSide: 'w',
+          isMateLine: true,
+          descTr: 'Satrançtaki en meşhur hızlı mat. Vezir ve filin f7 karesine ortak saldırısıyla kurulur.',
+          descEn: 'The most famous quick mate, uniting queen and bishop on the weak f7 square.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonunu iki kare ilerletip vezir ve filin yolunu açar.', en: 'White opens the center and frees the queen and bishop.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah aynı şekilde merkezde yer tutarak yanıt verir.', en: 'Black mirrors the move to contest the center.' },
+            { uci: 'd1h5', san: '2. Vh5', tr: 'Vezir hızla h5 karesine çıkarak e5 piyonuna ve zayıf f7 karesine baskı yapar.', en: 'The queen attacks e5 and eyes the weak f7 square.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah e5 piyonunu korur, ancak vezirin f7 üzerindeki tehdidi devam eder.', en: 'Black defends e5, but the f7 threat remains.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Fil c4 karesinden f7 piyonuna nişan alır. Şimdi Vxf7# mat tehdidi var!', en: 'The bishop aims at f7, creating an immediate mate threat.' },
+            { uci: 'g8f6', san: '3... Af6??', tr: 'Siyah büyük hata yaparak veziri kovalamaya çalışır; f7 karesini korumasız bırakır.', en: 'Black chases the queen and forgets to defend f7.' },
+            { uci: 'h5f7', san: '4. Vxf7#', tr: 'ŞAH MAT! Vezir c4 filinin koruması altında f7 karesinden mat eder.', en: 'CHECKMATE! The queen mates on f7, protected by the bishop on c4.' }
+          ]
+        },
+        {
+          id: 'def_g6',
+          kind: 'defense',
+          labelTr: 'Savunma (3... g6!)',
+          labelEn: 'Defense (3... g6!)',
+          playerSide: 'b',
+          isMateLine: false,
+          descTr: 'Çoban matını durdurmanın en etkili yolu: 3... g6! ile veziri kovala ve ardından Af6 ile geliş.',
+          descEn: 'The best defense: kick the queen with 3... g6! and develop with Nf6.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonuyla başlar.', en: 'White opens with the king pawn.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezde eşitlik sağlar.', en: 'Black contests the center.' },
+            { uci: 'd1h5', san: '2. Vh5', tr: 'Beyaz erken vezir çıkarak çoban matı kurmaya çalışır.', en: 'White brings out the queen early.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Önce e5 piyonunu atla koru! (Hemen g6 oynarsan Vxe5+ gelir.)', en: 'Defend e5 first! (Immediate g6 drops e5 with check.)' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Beyaz f7 matını tehdit ediyor.', en: 'White threatens mate on f7.' },
+            { uci: 'g7g6', san: '3... g6!', tr: 'HARİKA SAVUNMA! Hem f7 yolunu kapatır hem de beyaz vezire saldırır.', en: 'GREAT DEFENSE! Blocks the mate and kicks the queen.' },
+            { uci: 'h5f3', san: '4. Vf3', tr: 'Beyaz veziri geri çekip tekrar f7 karesine bakar.', en: 'White retreats the queen to aim at f7 again.' },
+            { uci: 'g8f6', san: '4... Af6!', tr: 'Siyah atı geliştirerek f7 tehdidini tamamen bitirir ve tempo kazanır!', en: 'Black develops the knight, ending the threat with tempo!' }
+          ]
+        },
+        {
+          id: 'def_qe7',
+          kind: 'variation',
+          labelTr: 'Savunma (3... Ve7)',
+          labelEn: 'Defense (3... Qe7)',
+          playerSide: 'b',
+          isMateLine: false,
+          descTr: 'Şah kanadında zayıflık yaratmadan vezirle f7 karesini koruyan sağlam alternatif savunma.',
+          descEn: 'A solid alternative defending f7 with the queen without weakening g6.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz e4 ile başlar.', en: 'White plays e4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah e5 ile yanıtlar.', en: 'Black replies e5.' },
+            { uci: 'd1h5', san: '2. Vh5', tr: 'Erken vezir saldırısı.', en: 'Early queen attack.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah e5 piyonunu korur.', en: 'Black guards e5.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Mat tehdidi oluştu.', en: 'White threatens Qxf7#.' },
+            { uci: 'd8e7', san: '3... Ve7!', tr: 'Vezir hem f7 hem de e5 karesini korur; g6 piyonuna dokunulmaz.', en: 'The queen guards both f7 and e5 solidly.' },
+            { uci: 'g1f3', san: '4. Af3', tr: 'Beyaz gelişmeye çalışır.', en: 'White develops the knight.' },
+            { uci: 'g8f6', san: '4... Af6!', tr: 'Siyah vezire saldırarak gelişir ve üstünlüğü alır!', en: 'Black attacks the queen with rapid development!' }
+          ]
+        }
       ]
     },
     {
@@ -60,13 +108,58 @@
       movesCount: 2,
       diff: 'easy',
       playerSide: 'b',
-      descTr: 'Satranç tarihindeki en kısa mat! Beyazın şah kanadını dikkatsizce açmasını cezalandırır.',
-      descEn: 'The fastest possible checkmate, punishing careless kingside pawn moves.',
-      plies: [
-        { uci: 'f2f3', san: '1. f3', tr: 'Beyaz şahın önündeki f piyonunu oynatarak e1-h4 çaprazını zayıflatır.', en: 'White weakens the e1-h4 diagonal around the king.' },
-        { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezi kontrol eder ve vezirinin h4 çaprazını açar.', en: 'Black takes the center and opens the queen diagonal.' },
-        { uci: 'g2g4', san: '2. g4??', tr: 'Çok ağır hata! Şah kanadı tamamen savunmasız kaldı.', en: 'A fatal blunder leaving the kingside wide open.' },
-        { uci: 'd8h4', san: '2... Vh4#', tr: 'ŞAH MAT! Beyaz şahın kaçacak karesi veya şahı kapatacak taşı yok.', en: 'CHECKMATE! White has no escape square and no block.' }
+      variations: [
+        {
+          id: 'main',
+          kind: 'mate',
+          labelTr: 'Mat Hattı',
+          labelEn: 'Mate Line',
+          playerSide: 'b',
+          isMateLine: true,
+          descTr: 'Satranç tarihindeki en kısa mat! Beyazın şah kanadını dikkatsizce açmasını cezalandırır.',
+          descEn: 'The fastest possible checkmate, punishing careless kingside pawn moves.',
+          plies: [
+            { uci: 'f2f3', san: '1. f3', tr: 'Beyaz şahın önündeki f piyonunu oynatarak e1-h4 çaprazını zayıflatır.', en: 'White weakens the e1-h4 diagonal around the king.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezi kontrol eder ve vezirinin h4 çaprazını açar.', en: 'Black takes the center and opens the queen diagonal.' },
+            { uci: 'g2g4', san: '2. g4??', tr: 'Çok ağır hata! Şah kanadı tamamen savunmasız kaldı.', en: 'A fatal blunder leaving the kingside wide open.' },
+            { uci: 'd8h4', san: '2... Vh4#', tr: 'ŞAH MAT! Beyaz şahın kaçacak karesi veya şahı kapatacak taşı yok.', en: 'CHECKMATE! White has no escape square and no block.' }
+          ]
+        },
+        {
+          id: 'def_e3',
+          kind: 'defense',
+          labelTr: 'Savunma (2. e3)',
+          labelEn: 'Defense (2. e3)',
+          playerSide: 'w',
+          isMateLine: false,
+          descTr: '1. f3 oynadıktan sonra asla g4 oynama! Merkez piyonunu açarak çaprazı kontrol et.',
+          descEn: 'After 1. f3 never play g4! Open the center and reinforce the kingside.',
+          plies: [
+            { uci: 'f2f3', san: '1. f3', tr: 'Beyaz biraz pasif bir açılış yaptı.', en: 'White started passively with f3.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah Vh4+ tehdidi hazırlıyor.', en: 'Black prepares Qh4+ ideas.' },
+            { uci: 'e2e3', san: '2. e3!', tr: 'DOĞRU SAVUNMA! g4 yerine e3 oynayarak f1-a6 ve d1-h5 hatlarını açar.', en: 'SOLID! Avoids weakening g4 and opens lines safely.' },
+            { uci: 'd7d5', san: '2... d5', tr: 'Siyah merkezi genişletir.', en: 'Black takes more central space.' },
+            { uci: 'g2g3', san: '3. g3!', tr: 'Beyaz h4 karesini tamamen kapatır; mat tehdidi yok olur.', en: 'White shuts down the h4 diagonal completely.' },
+            { uci: 'g8f6', san: '3... Af6', tr: 'Normal gelişim oyunu devam eder.', en: 'A normal game continues.' }
+          ]
+        },
+        {
+          id: 'var_white3',
+          kind: 'variation',
+          labelTr: 'Beyaz Mat (3 Hamle)',
+          labelEn: 'White Mate (3 Moves)',
+          playerSide: 'w',
+          isMateLine: true,
+          descTr: 'Aynı mat temasının Beyaz ile oynanan 3 hamlelik ters versiyonu!',
+          descEn: 'The reversed version where White delivers Fool’s Mate in 3 moves!',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonuyla başlar.', en: 'White opens with e4.' },
+            { uci: 'f7f6', san: '1... f6?', tr: 'Siyah şah kanadını tehlikeli biçimde açar.', en: 'Black dangerously weakens the kingside.' },
+            { uci: 'd2d4', san: '2. d4', tr: 'Beyaz merkezi tamamen ele geçirir.', en: 'White takes the whole center.' },
+            { uci: 'g7g5', san: '2... g5??', tr: 'Siyah h5 karesini tamamen korumasız bıraktı!', en: 'Black leaves the e8-h5 diagonal wide open!' },
+            { uci: 'd1h5', san: '3. Vh5#', tr: 'ŞAH MAT! Beyaz vezir 3 hamlede mat etti!', en: 'CHECKMATE! White wins in just 3 moves!' }
+          ]
+        }
       ]
     },
     {
@@ -77,46 +170,167 @@
       movesCount: 7,
       diff: 'medium',
       playerSide: 'w',
-      descTr: 'Klasik bir vezir fedası tuzağı. Rakip veziri aldığında iki at ve fil ile şah mat gelir.',
-      descEn: 'A classic queen sacrifice trap finishing with two knights and a bishop.',
-      plies: [
-        { uci: 'e2e4', san: '1. e4', tr: 'Merkez piyonuyla hızlı gelişim başlar.', en: 'Rapid development begins with the king pawn.' },
-        { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezde eşitlik arar.', en: 'Black stakes a claim in the center.' },
-        { uci: 'g1f3', san: '2. Af3', tr: 'At e5 piyonuna saldırarak gelişir.', en: 'The knight develops with an attack on e5.' },
-        { uci: 'd7d6', san: '2... d6', tr: 'Siyah Philidor Savunması ile e5 piyonunu destekler.', en: 'Black defends e5 with the Philidor Defense.' },
-        { uci: 'f1c4', san: '3. Fc4', tr: 'Fil c4 karesinden zayıf f7 karesine baskı kurar.', en: 'The bishop targets the vulnerable f7 square.' },
-        { uci: 'c8g4', san: '3... Fg4', tr: 'Siyah fili çıkarak f3 atını vezire karşı açmaza alır.', en: 'Black pins the knight to the queen.' },
-        { uci: 'b1c3', san: '4. Ac3', tr: 'Beyaz bir taş daha geliştirir ve d5 karesini kontrol eder.', en: 'White develops another piece eyeing d5.' },
-        { uci: 'g7g6', san: '4... g6?', tr: 'Siyah yavaş kalır ve filin f7 tehdidini gözden kaçırır.', en: 'Black plays too slowly, ignoring the tactical danger.' },
-        { uci: 'f3e5', san: '5. Axe5!', tr: 'HARİKA VEZİR FEDASI! Beyaz açmazdaki atı oynayarak veziri feda eder.', en: 'A brilliant queen sacrifice breaking the pin!' },
-        { uci: 'g4d1', san: '5... Fxd1', tr: 'Siyah veziri kabul edip tuzağa düşer.', en: 'Black grabs the queen and walks into the mate.' },
-        { uci: 'c4f7', san: '6. Fxf7+', tr: 'Fil f7 karesinden şah çeker; at e5 karesinden fili korur.', en: 'The bishop checks on f7, protected by the knight.' },
-        { uci: 'e8e7', san: '6... Şe7', tr: 'Siyah şahın gidebileceği tek kare e7.', en: 'Black is forced to play Ke7.' },
-        { uci: 'c3d5', san: '7. Ad5#', tr: 'ŞAH MAT! İki at ve fil muhteşem bir işbirliğiyle matı tamamlar.', en: 'CHECKMATE! The two knights and bishop seal the win.' }
+      variations: [
+        {
+          id: 'main',
+          kind: 'mate',
+          labelTr: 'Mat Hattı (4... g6)',
+          labelEn: 'Mate Line (4... g6)',
+          playerSide: 'w',
+          isMateLine: true,
+          descTr: 'Klasik bir vezir fedası tuzağı. Rakip veziri aldığında iki at ve fil ile şah mat gelir.',
+          descEn: 'A classic queen sacrifice trap finishing with two knights and a bishop.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez piyonuyla hızlı gelişim başlar.', en: 'Rapid development begins with the king pawn.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezde eşitlik arar.', en: 'Black stakes a claim in the center.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'At e5 piyonuna saldırarak gelişir.', en: 'The knight develops with an attack on e5.' },
+            { uci: 'd7d6', san: '2... d6', tr: 'Siyah Philidor Savunması ile e5 piyonunu destekler.', en: 'Black defends e5 with the Philidor Defense.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Fil c4 karesinden zayıf f7 karesine baskı kurar.', en: 'The bishop targets the vulnerable f7 square.' },
+            { uci: 'c8g4', san: '3... Fg4', tr: 'Siyah fili çıkarak f3 atını vezire karşı açmaza alır.', en: 'Black pins the knight to the queen.' },
+            { uci: 'b1c3', san: '4. Ac3', tr: 'Beyaz bir taş daha geliştirir ve d5 karesini kontrol eder.', en: 'White develops another piece eyeing d5.' },
+            { uci: 'g7g6', san: '4... g6?', tr: 'Siyah yavaş kalır ve filin f7 tehdidini gözden kaçırır.', en: 'Black plays too slowly, ignoring the tactical danger.' },
+            { uci: 'f3e5', san: '5. Axe5!', tr: 'HARİKA VEZİR FEDASI! Beyaz açmazdaki atı oynayarak veziri feda eder.', en: 'A brilliant queen sacrifice breaking the pin!' },
+            { uci: 'g4d1', san: '5... Fxd1', tr: 'Siyah veziri kabul edip tuzağa düşer.', en: 'Black grabs the queen and walks into the mate.' },
+            { uci: 'c4f7', san: '6. Fxf7+', tr: 'Fil f7 karesinden şah çeker; at e5 karesinden fili korur.', en: 'The bishop checks on f7, protected by the knight.' },
+            { uci: 'e8e7', san: '6... Şe7', tr: 'Siyah şahın gidebileceği tek kare e7.', en: 'Black is forced to play Ke7.' },
+            { uci: 'c3d5', san: '7. Ad5#', tr: 'ŞAH MAT! İki at ve fil muhteşem bir işbirliğiyle matı tamamlar.', en: 'CHECKMATE! The two knights and bishop seal the win.' }
+          ]
+        },
+        {
+          id: 'def_dxe5',
+          kind: 'defense',
+          labelTr: 'Savunma (5... dxe5)',
+          labelEn: 'Defense (5... dxe5)',
+          playerSide: 'b',
+          isMateLine: false,
+          descTr: 'Vezir tuzağına düşme! 5. Axe5! hamlesinde veziri almak yerine 5... dxe5 ile atı al.',
+          descEn: 'Refuse the queen trap! Capture the knight with 5... dxe5 instead of Bxd1.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz e4 ile başlar.', en: 'White plays e4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah e5 ile yanıtlar.', en: 'Black plays e5.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'Beyaz atı geliştirir.', en: 'White develops Nf3.' },
+            { uci: 'd7d6', san: '2... d6', tr: 'Siyah e5 piyonunu korur.', en: 'Black guards e5.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Fil f7 karesine bakar.', en: 'Bishop aims at f7.' },
+            { uci: 'c8g4', san: '3... Fg4', tr: 'Siyah atı açmaza alır.', en: 'Black pins the knight.' },
+            { uci: 'b1c3', san: '4. Ac3', tr: 'Beyaz gelişir.', en: 'White develops Nc3.' },
+            { uci: 'g7g6', san: '4... g6', tr: 'Siyah fianchetto hazırlar.', en: 'Black prepares Bg7.' },
+            { uci: 'f3e5', san: '5. Axe5!', tr: 'Beyaz veziri feda edip mat tuzağını kurdu!', en: 'White offers the queen as bait!' },
+            { uci: 'd6e5', san: '5... dxe5!', tr: 'AKILLI SAVUNMA! Veziri alsaydın 2 hamlede mat olurdun. Atı alarak matı önledin!', en: 'SMART DEFENSE! Taking the knight avoids checkmate completely.' },
+            { uci: 'd1g4', san: '6. Vxg4', tr: 'Beyaz sadece bir piyon önde; mat yok.', en: 'White only wins a pawn instead of checkmate.' },
+            { uci: 'g8f6', san: '6... Af6', tr: 'Siyah gelişerek oyunda kalır.', en: 'Black stays in the game with development.' }
+          ]
+        },
+        {
+          id: 'var_h6',
+          kind: 'variation',
+          labelTr: 'Varyasyon (4... h6?)',
+          labelEn: 'Variation (4... h6?)',
+          playerSide: 'w',
+          isMateLine: true,
+          descTr: 'Siyah 4... h6? oynasa bile aynı güzel Legal Matı motifi çalışır!',
+          descEn: 'Even if Black plays 4... h6?, the exact same Legal’s Mate works!',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez açılışı.', en: 'King pawn opening.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Simetrik yanıt.', en: 'Symmetric reply.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'At e5 piyonuna saldırır.', en: 'Attacks e5.' },
+            { uci: 'd7d6', san: '2... d6', tr: 'Philidor savunması.', en: 'Philidor Defense.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Fil f7 hedefinde.', en: 'Bishop targets f7.' },
+            { uci: 'c8g4', san: '3... Fg4', tr: 'At açmaza alınır.', en: 'Pin on the knight.' },
+            { uci: 'b1c3', san: '4. Ac3', tr: 'Beyaz d5 karesini kontrol eder.', en: 'White controls d5.' },
+            { uci: 'h7h6', san: '4... h6?', tr: 'Siyah filini korumaya çalışır ama matı unutur.', en: 'Black wastes a tempo with h6.' },
+            { uci: 'f3e5', san: '5. Axe5!', tr: 'Vezir fedası!', en: 'Queen sacrifice!' },
+            { uci: 'g4d1', san: '5... Fxd1', tr: 'Siyah veziri alır.', en: 'Black accepts the queen.' },
+            { uci: 'c4f7', san: '6. Fxf7+', tr: 'Zorunlu şah.', en: 'Forcing check.' },
+            { uci: 'e8e7', san: '6... Şe7', tr: 'Tek kaçış karesi.', en: 'Only legal move.' },
+            { uci: 'c3d5', san: '7. Ad5#', tr: 'ŞAH MAT! İkinci varyasyonda da aynı güzel mat!', en: 'CHECKMATE! Same gorgeous pattern!' }
+          ]
+        }
       ]
     },
     {
       id: 'smothered',
       icon: '🐴',
       nameTr: 'Boğmaca Matı',
-      nameEn: 'Smothered Mate (Caro-Kann)',
+      nameEn: 'Smothered Mate',
       movesCount: 6,
       diff: 'medium',
       playerSide: 'w',
-      descTr: 'Caro-Kann açılışında rakip şahın kendi taşları arasında sıkışıp tek bir at tarafından mat edilmesi.',
-      descEn: 'The black king is trapped by its own pieces and mated by a lone knight.',
-      plies: [
-        { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez kontrolünü alarak oyuna başlar.', en: 'White opens with the king pawn.' },
-        { uci: 'c7c6', san: '1... c6', tr: 'Siyah sağlam Caro-Kann Savunmasını tercih eder.', en: 'Black chooses the solid Caro-Kann Defense.' },
-        { uci: 'd2d4', san: '2. d4', tr: 'Beyaz iki piyonla merkezi tamamen ele geçirir.', en: 'White occupies the full center.' },
-        { uci: 'd7d5', san: '2... d5', tr: 'Siyah e4 piyonuna saldırarak merkeze meydan okur.', en: 'Black challenges the e4 pawn.' },
-        { uci: 'b1c3', san: '3. Ac3', tr: 'Beyaz e4 piyonunu atıyla geliştirerek korur.', en: 'White defends e4 while developing.' },
-        { uci: 'd5e4', san: '3... dxe4', tr: 'Siyah merkezdeki piyonu kırar.', en: 'Black captures the e4 pawn.' },
-        { uci: 'c3e4', san: '4. Axe4', tr: 'At tekrar e4 karesinde merkezleşir.', en: 'White recaptures actively with the knight.' },
-        { uci: 'b8d7', san: '4... Ad7', tr: 'Siyah g8 atını f6 karesine hazırlamak için atı d7 karesine oynar.', en: 'Black prepares Ngf6 without hanging doubled pawns.' },
-        { uci: 'd1e2', san: '5. Ve2', tr: 'Sinsi tuzak! Vezir e hattından şaha bakarak e7 piyonunu açmaza alır.', en: 'A sneaky trap pinning the e7 pawn to the king!' },
-        { uci: 'g8f6', san: '5... Agf6??', tr: 'Büyük hata! Siyah e7 piyonunun açmazda olduğunu unutur.', en: 'A blunder forgetting the e7 pawn is pinned.' },
-        { uci: 'e4d6', san: '6. Ad6#', tr: 'BOĞMACA MATI! e7 piyonu vezir yüzünden atı alamaz, şah kendi taşlarına sıkıştı!', en: 'SMOTHERED MATE! e7 is pinned by the queen and the king is trapped.' }
+      variations: [
+        {
+          id: 'main',
+          kind: 'mate',
+          labelTr: 'Caro-Kann Matı',
+          labelEn: 'Caro-Kann Mate',
+          playerSide: 'w',
+          isMateLine: true,
+          descTr: 'Caro-Kann açılışında rakip şahın kendi taşları arasında sıkışıp tek bir at tarafından mat edilmesi.',
+          descEn: 'The black king is trapped by its own pieces and mated by a lone knight.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez kontrolünü alarak oyuna başlar.', en: 'White opens with the king pawn.' },
+            { uci: 'c7c6', san: '1... c6', tr: 'Siyah sağlam Caro-Kann Savunmasını tercih eder.', en: 'Black chooses the solid Caro-Kann Defense.' },
+            { uci: 'd2d4', san: '2. d4', tr: 'Beyaz iki piyonla merkezi tamamen ele geçirir.', en: 'White occupies the full center.' },
+            { uci: 'd7d5', san: '2... d5', tr: 'Siyah e4 piyonuna saldırarak merkeze meydan okur.', en: 'Black challenges the e4 pawn.' },
+            { uci: 'b1c3', san: '3. Ac3', tr: 'Beyaz e4 piyonunu atıyla geliştirerek korur.', en: 'White defends e4 while developing.' },
+            { uci: 'd5e4', san: '3... dxe4', tr: 'Siyah merkezdeki piyonu kırar.', en: 'Black captures the e4 pawn.' },
+            { uci: 'c3e4', san: '4. Axe4', tr: 'At tekrar e4 karesinde merkezleşir.', en: 'White recaptures actively with the knight.' },
+            { uci: 'b8d7', san: '4... Ad7', tr: 'Siyah g8 atını f6 karesine hazırlamak için atı d7 karesine oynar.', en: 'Black prepares Ngf6 without doubled pawns.' },
+            { uci: 'd1e2', san: '5. Ve2', tr: 'Sinsi tuzak! Vezir e hattından şaha bakarak e7 piyonunu açmaza alır.', en: 'A sneaky trap pinning the e7 pawn to the king!' },
+            { uci: 'g8f6', san: '5... Agf6??', tr: 'Büyük hata! Siyah e7 piyonunun açmazda olduğunu unutur.', en: 'A blunder forgetting the e7 pawn is pinned.' },
+            { uci: 'e4d6', san: '6. Ad6#', tr: 'BOĞMACA MATI! e7 piyonu vezir yüzünden atı alamaz, şah kendi taşlarına sıkıştı!', en: 'SMOTHERED MATE! e7 is pinned by the queen and the king is trapped.' }
+          ]
+        },
+        {
+          id: 'def_e6',
+          kind: 'defense',
+          labelTr: 'Savunma (5... e6)',
+          labelEn: 'Defense (5... e6)',
+          playerSide: 'b',
+          isMateLine: false,
+          descTr: '5. Ve2 tuzağına karşı 5... e6! oynayarak e hattındaki açmazı hemen kapat.',
+          descEn: 'Against 5. Qe2, play 5... e6! to break the e-file pin immediately.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz e4 ile başlar.', en: 'White plays e4.' },
+            { uci: 'c7c6', san: '1... c6', tr: 'Caro-Kann Savunması.', en: 'Caro-Kann Defense.' },
+            { uci: 'd2d4', san: '2. d4', tr: 'Merkez kontrolü.', en: 'Central space.' },
+            { uci: 'd7d5', san: '2... d5', tr: 'Siyah merkeze saldırır.', en: 'Black strikes the center.' },
+            { uci: 'b1c3', san: '3. Ac3', tr: 'Beyaz atı çıkar.', en: 'White develops Nc3.' },
+            { uci: 'd5e4', san: '3... dxe4', tr: 'Siyah piyonu kırar.', en: 'Black captures.' },
+            { uci: 'c3e4', san: '4. Axe4', tr: 'At e4 karesinde.', en: 'Knight centralizes.' },
+            { uci: 'b8d7', san: '4... Ad7', tr: 'Siyah diğer atı hazırlar.', en: 'Black prepares Ngf6.' },
+            { uci: 'd1e2', san: '5. Ve2', tr: 'Beyaz Ad6# boğmaca matı kurdu!', en: 'White sets the Nd6# trap!' },
+            { uci: 'e7e6', san: '5... e6!', tr: 'HARİKA SAVUNMA! d6 karesini ve şahı güvenceye alır; artık Ad6 mat değil!', en: 'GREAT DEFENSE! Stops the pin and secures the king!' },
+            { uci: 'g1f3', san: '6. Af3', tr: 'Beyaz normal gelişime döner.', en: 'White returns to normal play.' },
+            { uci: 'g8f6', san: '6... Af6', tr: 'Siyah şimdi güvenle gelişebilir!', en: 'Now Black develops Ngf6 safely!' }
+          ]
+        },
+        {
+          id: 'var_budapest',
+          kind: 'variation',
+          labelTr: 'Budapeşte Matı',
+          labelEn: 'Budapest Mate',
+          playerSide: 'b',
+          isMateLine: true,
+          descTr: 'Budapeşte Gambitinde Siyah ile oynanan nefis bir 8 hamlelik boğmaca matı!',
+          descEn: 'A stunning 8-move smothered mate for Black in the Budapest Gambit!',
+          plies: [
+            { uci: 'd2d4', san: '1. d4', tr: 'Beyaz d4 ile başlar.', en: 'White plays d4.' },
+            { uci: 'g8f6', san: '1... Af6', tr: 'Hint açılışı.', en: 'Indian Defense.' },
+            { uci: 'c2c4', san: '2. c4', tr: 'Beyaz c4 sürer.', en: 'White plays c4.' },
+            { uci: 'e7e5', san: '2... e5', tr: 'Budapeşte Gambiti!', en: 'Budapest Gambit!' },
+            { uci: 'd4e5', san: '3. dxe5', tr: 'Beyaz piyonu alır.', en: 'White takes the pawn.' },
+            { uci: 'f6g4', san: '3... Ag4', tr: 'Siyah e5 piyonuna saldırır.', en: 'Black attacks e5.' },
+            { uci: 'c1f4', san: '4. Ff4', tr: 'Beyaz filiyle piyonu korur.', en: 'White defends e5.' },
+            { uci: 'b8c6', san: '4... Ac6', tr: 'Siyah bir taş daha çıkar.', en: 'Black adds pressure.' },
+            { uci: 'g1f3', san: '5. Af3', tr: 'Beyaz e5 karesini bir kez daha korur.', en: 'White defends e5 again.' },
+            { uci: 'f8b4', san: '5... Fb4+', tr: 'Siyah şah çeker.', en: 'Black checks on b4.' },
+            { uci: 'b1d2', san: '6. Abd2', tr: 'Beyaz atla kapatır.', en: 'White blocks with the knight.' },
+            { uci: 'd8e7', san: '6... Ve7', tr: 'Siyah e hattından açmaz hazırlar!', en: 'Black lines up on the e-file!' },
+            { uci: 'a2a3', san: '7. a3', tr: 'Beyaz fili kovalıyor.', en: 'White kicks the bishop.' },
+            { uci: 'g4e5', san: '7... Agxe5', tr: 'Siyah piyonu geri alır ve tuzak kurulur.', en: 'Black recaptures and sets the trap.' },
+            { uci: 'a3b4', san: '8. axb4??', tr: 'Büyük hata! Beyaz e2 piyonunun açmazda olduğunu görmedi.', en: 'Blunder! White forgets the e2 pawn is pinned!' },
+            { uci: 'e5d3', san: '8... Ad3#', tr: 'BOĞMACA MATI! e2 piyonu siyah vezir yüzünden atı alamaz!', en: 'SMOTHERED MATE! e2 is pinned by the queen on e7!' }
+          ]
+        }
       ]
     },
     {
@@ -127,23 +341,57 @@
       movesCount: 7,
       diff: 'hard',
       playerSide: 'b',
-      descTr: 'İtalyan açılışında bedava piyon gibi görünen e5 karesini alan beyazı cezalandıran ölümcül tuzak.',
-      descEn: 'A deadly Italian Game trap punishing White for grabbing the poisoned e5 pawn.',
-      plies: [
-        { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonuyla başlar.', en: 'White opens with the king pawn.' },
-        { uci: 'e7e5', san: '1... e5', tr: 'Siyah aynı şekilde yanıt verir.', en: 'Black replies symmetrically.' },
-        { uci: 'g1f3', san: '2. Af3', tr: 'Beyaz e5 piyonuna saldırır.', en: 'White attacks the e5 pawn.' },
-        { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah piyonunu atıyla korur.', en: 'Black defends e5 with the knight.' },
-        { uci: 'f1c4', san: '3. Fc4', tr: 'İtalyan Açılışı: fil f7 karesine bakar.', en: 'The Italian Game, eyeing f7.' },
-        { uci: 'c6d4', san: '3... Ad4!', tr: 'Tuzak kuruldu! Siyah e5 piyonunu yem olarak bırakır.', en: 'The bait is set! Black leaves e5 hanging.' },
-        { uci: 'f3e5', san: '4. Axe5??', tr: 'Beyaz yeme kanıp bedava piyonu alır.', en: 'White falls for the trap and takes the pawn.' },
-        { uci: 'd8g5', san: '4... Vg5!', tr: 'Vezir hem e5 atına hem de savunmasız g2 piyonuna saldırır.', en: 'The queen forks the e5 knight and g2 pawn.' },
-        { uci: 'e5f7', san: '5. Axf7??', tr: 'Beyaz vezir ve kaleyi çatalladığını sanır ama büyük hata yapar.', en: 'White tries a fork but misses the counterattack.' },
-        { uci: 'g5g2', san: '5... Vxg2', tr: 'Siyah g2 piyonunu alıp h1 kalesine saldırır.', en: 'Black captures g2 and attacks the rook.' },
-        { uci: 'h1f1', san: '6. Kf1', tr: 'Beyaz kalesini kurtarmaya çalışır.', en: 'White saves the rook on f1.' },
-        { uci: 'g2e4', san: '6... Vxe4+', tr: 'Vezir e4 karesinden şah çeker.', en: 'The queen checks on e4.' },
-        { uci: 'c4e2', san: '7. Fe2', tr: 'Beyaz fili kapatmak zorunda (Vezirle kapatırsa kaybeder).', en: 'White blocks with the bishop (Qe2 loses the queen).' },
-        { uci: 'd4f3', san: '7... Af3#', tr: 'ŞAH MAT! e2 fili vezir tarafından açmaza alındığı için atı alamaz!', en: 'CHECKMATE! The bishop on e2 is pinned to the king!' }
+      variations: [
+        {
+          id: 'main',
+          kind: 'mate',
+          labelTr: 'Mat Hattı',
+          labelEn: 'Mate Line',
+          playerSide: 'b',
+          isMateLine: true,
+          descTr: 'İtalyan açılışında bedava piyon gibi görünen e5 karesini alan beyazı cezalandıran ölümcül tuzak.',
+          descEn: 'A deadly Italian Game trap punishing White for grabbing the poisoned e5 pawn.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz merkez piyonuyla başlar.', en: 'White opens with the king pawn.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah aynı şekilde yanıt verir.', en: 'Black replies symmetrically.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'Beyaz e5 piyonuna saldırır.', en: 'White attacks the e5 pawn.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah piyonunu atıyla korur.', en: 'Black defends e5 with the knight.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'İtalyan Açılışı: fil f7 karesine bakar.', en: 'The Italian Game, eyeing f7.' },
+            { uci: 'c6d4', san: '3... Ad4!', tr: 'Tuzak kuruldu! Siyah e5 piyonunu yem olarak bırakır.', en: 'The bait is set! Black leaves e5 hanging.' },
+            { uci: 'f3e5', san: '4. Axe5??', tr: 'Beyaz yeme kanıp bedava piyonu alır.', en: 'White falls for the trap and takes the pawn.' },
+            { uci: 'd8g5', san: '4... Vg5!', tr: 'Vezir hem e5 atına hem de savunmasız g2 piyonuna saldırır.', en: 'The queen forks the e5 knight and g2 pawn.' },
+            { uci: 'e5f7', san: '5. Axf7??', tr: 'Beyaz vezir ve kaleyi çatalladığını sanır ama büyük hata yapar.', en: 'White tries a fork but misses the counterattack.' },
+            { uci: 'g5g2', san: '5... Vxg2', tr: 'Siyah g2 piyonunu alıp h1 kalesine saldırır.', en: 'Black captures g2 and attacks the rook.' },
+            { uci: 'h1f1', san: '6. Kf1', tr: 'Beyaz kalesini kurtarmaya çalışır.', en: 'White saves the rook on f1.' },
+            { uci: 'g2e4', san: '6... Vxe4+', tr: 'Vezir e4 karesinden şah çeker.', en: 'The queen checks on e4.' },
+            { uci: 'c4e2', san: '7. Fe2', tr: 'Beyaz fili kapatmak zorunda (Vezirle kapatırsa kaybeder).', en: 'White blocks with the bishop (Qe2 loses the queen).' },
+            { uci: 'd4f3', san: '7... Af3#', tr: 'ŞAH MAT! e2 fili vezir tarafından açmaza alındığı için atı alamaz!', en: 'CHECKMATE! The bishop on e2 is pinned to the king!' }
+          ]
+        },
+        {
+          id: 'def_nxd4',
+          kind: 'defense',
+          labelTr: 'Savunma (4. Axd4!)',
+          labelEn: 'Defense (4. Nxd4!)',
+          playerSide: 'w',
+          isMateLine: false,
+          descTr: 'Tuzağı tek hamlede çürüt! e5 piyonu yerine 4. Axd4! ile doğrudan atı al.',
+          descEn: 'Refute the trap in one move! Take the knight with 4. Nxd4! instead of Nxe5.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz e4 ile başlar.', en: 'White plays e4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah e5 oynar.', en: 'Black plays e5.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'Beyaz gelişir.', en: 'White develops Nf3.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah atı çıkar.', en: 'Black plays Nc6.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'İtalyan açılışı.', en: 'Italian Game.' },
+            { uci: 'c6d4', san: '3... Ad4', tr: 'Siyah Blackburn tuzağını kuruyor!', en: 'Black sets the trap!' },
+            { uci: 'f3d4', san: '4. Axd4!', tr: 'HARİKA SAVUNMA! Zehirli e5 piyonunu almadan tuzağı tamamen bozar.', en: 'REFUTATION! Avoids the poisoned e5 pawn completely.' },
+            { uci: 'e5d4', san: '4... exd4', tr: 'Siyah piyonuyla geri alır.', en: 'Black recaptures with the pawn.' },
+            { uci: 'c2c3', san: '5. c3!', tr: 'Beyaz merkez piyonuna saldırarak güçlü bir konum kurar.', en: 'White challenges d4 and builds a great center.' },
+            { uci: 'd7d6', san: '5... d6', tr: 'Siyah filinin yolunu açar.', en: 'Black opens the bishop.' },
+            { uci: 'd1b3', san: '6. Vb3!', tr: 'Beyaz f7 karesine büyük baskı kurar; tüm avantaj Beyazda!', en: 'White pressures f7 with a strong advantage!' },
+            { uci: 'd8f6', san: '6... Vf6', tr: 'Siyah savunmaya çekilmek zorunda kalır.', en: 'Black is pushed onto the defensive.' }
+          ]
+        }
       ]
     },
     {
@@ -154,30 +402,89 @@
       movesCount: 8,
       diff: 'hard',
       playerSide: 'b',
-      descTr: '1. d4 hamlesine karşı oynanan agresif gambit tuzağı. Hızlı çatal ve açmazlarla c1 karesinde mat!',
-      descEn: 'An aggressive gambit trap against 1. d4 ending with a surprise mate on c1.',
-      plies: [
-        { uci: 'd2d4', san: '1. d4', tr: 'Beyaz vezir piyonuyla başlar.', en: 'White opens with the queen pawn.' },
-        { uci: 'e7e5', san: '1... e5', tr: 'Englund Gambiti! Siyah hemen piyon feda ederek dinamik oyun arar.', en: 'The Englund Gambit sacrifices a pawn for fast counterplay.' },
-        { uci: 'd4e5', san: '2. dxe5', tr: 'Beyaz gambiti kabul eder.', en: 'White accepts the gambit.' },
-        { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah gelişirken e5 piyonuna saldırır.', en: 'Black develops and attacks e5.' },
-        { uci: 'g1f3', san: '3. Af3', tr: 'Beyaz piyonu atıyla savunur.', en: 'White defends e5 with the knight.' },
-        { uci: 'd8e7', san: '3... Ve7', tr: 'Vezir e5 üzerindeki baskıyı artırır ve b4 karesini kollar.', en: 'The queen adds pressure on e5 and prepares Qb4+.' },
-        { uci: 'c1f4', san: '4. Ff4', tr: 'Beyaz filiyle e5 piyonunu korur, ama b4 şahına açık verir.', en: 'White defends e5 again but allows a check on b4.' },
-        { uci: 'e7b4', san: '4... Vb4+', tr: 'Çatal şah! Vezir aynı anda şaha, f4 filine ve b2 piyonuna saldırır.', en: 'A triple fork attacking the king, Bf4, and b2!' },
-        { uci: 'f4d2', san: '5. Fd2', tr: 'Beyaz şahı kapatıp f4 filini kurtarır.', en: 'White blocks the check and saves the bishop.' },
-        { uci: 'b4b2', san: '5... Vxb2', tr: 'Siyah b2 piyonunu alıp a1 kalesini tehdit eder.', en: 'Black takes b2 and threatens the a1 rook.' },
-        { uci: 'd2c3', san: '6. Fc3', tr: 'Beyaz vezire saldırıp kaleyi korumaya çalışır.', en: 'White attacks the queen while guarding a1.' },
-        { uci: 'f8b4', san: '6... Fb4!', tr: 'Mükemmel açmaz! c3 fili şaha karşı açmaza alındı.', en: 'A crushing pin against the white king!' },
-        { uci: 'd1d2', san: '7. Vd2', tr: 'Beyaz c3 filini veziriyle destekler.', en: 'White defends the pinned bishop with the queen.' },
-        { uci: 'b4c3', san: '7... Fxc3', tr: 'Siyah fili alarak beyaz veziri tuzağa çeker.', en: 'Black removes the defender.' },
-        { uci: 'd2c3', san: '8. Vxc3', tr: 'Beyaz veziriyle geri alır ama arka sırayı boş bırakır.', en: 'White recaptures but leaves the back rank undefended.' },
-        { uci: 'b2c1', san: '8... Vc1#', tr: 'ŞAH MAT! Siyah vezir arka sıradan c1 karesinde mat eder!', en: 'CHECKMATE! The queen mates on the back rank at c1!' }
+      variations: [
+        {
+          id: 'main',
+          kind: 'mate',
+          labelTr: 'Mat Hattı',
+          labelEn: 'Mate Line',
+          playerSide: 'b',
+          isMateLine: true,
+          descTr: '1. d4 hamlesine karşı oynanan agresif gambit tuzağı. Hızlı çatal ve açmazlarla c1 karesinde mat!',
+          descEn: 'An aggressive gambit trap against 1. d4 ending with a surprise mate on c1.',
+          plies: [
+            { uci: 'd2d4', san: '1. d4', tr: 'Beyaz vezir piyonuyla başlar.', en: 'White opens with the queen pawn.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Englund Gambiti! Siyah hemen piyon feda ederek dinamik oyun arar.', en: 'The Englund Gambit sacrifices a pawn for fast counterplay.' },
+            { uci: 'd4e5', san: '2. dxe5', tr: 'Beyaz gambiti kabul eder.', en: 'White accepts the gambit.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah gelişirken e5 piyonuna saldırır.', en: 'Black develops and attacks e5.' },
+            { uci: 'g1f3', san: '3. Af3', tr: 'Beyaz piyonu atıyla savunur.', en: 'White defends e5 with the knight.' },
+            { uci: 'd8e7', san: '3... Ve7', tr: 'Vezir e5 üzerindeki baskıyı artırır ve b4 karesini kollar.', en: 'The queen adds pressure on e5 and prepares Qb4+.' },
+            { uci: 'c1f4', san: '4. Ff4', tr: 'Beyaz filiyle e5 piyonunu korur, ama b4 şahına açık verir.', en: 'White defends e5 again but allows a check on b4.' },
+            { uci: 'e7b4', san: '4... Vb4+', tr: 'Çatal şah! Vezir aynı anda şaha, f4 filine ve b2 piyonuna saldırır.', en: 'A triple fork attacking the king, Bf4, and b2!' },
+            { uci: 'f4d2', san: '5. Fd2', tr: 'Beyaz şahı kapatıp f4 filini kurtarır.', en: 'White blocks the check and saves the bishop.' },
+            { uci: 'b4b2', san: '5... Vxb2', tr: 'Siyah b2 piyonunu alıp a1 kalesini tehdit eder.', en: 'Black takes b2 and threatens the a1 rook.' },
+            { uci: 'd2c3', san: '6. Fc3', tr: 'Beyaz vezire saldırıp kaleyi korumaya çalışır.', en: 'White attacks the queen while guarding a1.' },
+            { uci: 'f8b4', san: '6... Fb4!', tr: 'Mükemmel açmaz! c3 fili şaha karşı açmaza alındı.', en: 'A crushing pin against the white king!' },
+            { uci: 'd1d2', san: '7. Vd2', tr: 'Beyaz c3 filini veziriyle destekler.', en: 'White defends the pinned bishop with the queen.' },
+            { uci: 'b4c3', san: '7... Fxc3', tr: 'Siyah fili alarak beyaz veziri tuzağa çeker.', en: 'Black removes the defender.' },
+            { uci: 'd2c3', san: '8. Vxc3', tr: 'Beyaz veziriyle geri alır ama arka sırayı boş bırakır.', en: 'White recaptures but leaves the back rank undefended.' },
+            { uci: 'b2c1', san: '8... Vc1#', tr: 'ŞAH MAT! Siyah vezir arka sıradan c1 karesinde mat eder!', en: 'CHECKMATE! The queen mates on the back rank at c1!' }
+          ]
+        },
+        {
+          id: 'def_nc3',
+          kind: 'defense',
+          labelTr: 'Savunma (6. Ac3!)',
+          labelEn: 'Defense (6. Nc3!)',
+          playerSide: 'w',
+          isMateLine: false,
+          descTr: '6. Fc3 tuzağına düşme! 6. Ac3! ve 7. Kb1! ile siyah veziri kovala ve oyunu kazan.',
+          descEn: 'Avoid 6. Bc3! Play 6. Nc3! and 7. Rb1! to drive away the black queen.',
+          plies: [
+            { uci: 'd2d4', san: '1. d4', tr: 'Beyaz d4 ile başlar.', en: 'White opens d4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Englund Gambiti.', en: 'Englund Gambit.' },
+            { uci: 'd4e5', san: '2. dxe5', tr: 'Piyon kabul edilir.', en: 'White takes.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'e5 piyonuna saldırı.', en: 'Attacks e5.' },
+            { uci: 'g1f3', san: '3. Af3', tr: 'Piyon savunulur.', en: 'Defends e5.' },
+            { uci: 'd8e7', san: '3... Ve7', tr: 'Vezir b4 şahını hazırlar.', en: 'Prepares Qb4+.' },
+            { uci: 'c1f4', san: '4. Ff4', tr: 'Beyaz gelişir.', en: 'Develops bishop.' },
+            { uci: 'e7b4', san: '4... Vb4+', tr: 'Çatal şah!', en: 'Triple fork check!' },
+            { uci: 'f4d2', san: '5. Fd2', tr: 'Şah kapatılır.', en: 'Blocks check.' },
+            { uci: 'b4b2', san: '5... Vxb2', tr: 'Siyah b2 piyonunu alır.', en: 'Black takes b2.' },
+            { uci: 'b1c3', san: '6. Ac3!', tr: 'HARİKA SAVUNMA! Fil açmaza girmeden vezir tehdidini ve kaleyi yönetir.', en: 'BEST MOVE! Avoids the Bc3 pin and prepares Rb1.' },
+            { uci: 'f8b4', san: '6... Fb4', tr: 'Siyah ata baskı yapar.', en: 'Black pins Nc3.' },
+            { uci: 'a1b1', san: '7. Kb1!', tr: 'Kale kaçıp vezire saldırır; Beyaz büyük avantaj elde eder!', en: 'Rook escapes attacking the queen — huge edge for White!' },
+            { uci: 'b2a3', san: '7... Va3', tr: 'Siyah vezir geri çekilmek zorunda.', en: 'Black’s queen must retreat.' }
+          ]
+        },
+        {
+          id: 'var_qd5',
+          kind: 'variation',
+          labelTr: 'Erken Savunma (4. Vd5)',
+          labelEn: 'Early Refute (4. Qd5)',
+          playerSide: 'w',
+          isMateLine: false,
+          descTr: 'Çatala hiç izin vermemek için 4. Ff4 yerine doğrudan 4. Vd5! ile merkezi tut.',
+          descEn: 'Prevent the entire Qb4+ fork with 4. Qd5! right away.',
+          plies: [
+            { uci: 'd2d4', san: '1. d4', tr: 'Beyaz d4 ile başlar.', en: 'White plays d4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Englund Gambiti.', en: 'Englund Gambit.' },
+            { uci: 'd4e5', san: '2. dxe5', tr: 'Piyon alınır.', en: 'Takes pawn.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'e5 hedeflenir.', en: 'Targets e5.' },
+            { uci: 'g1f3', san: '3. Af3', tr: 'Piyon korunur.', en: 'Defends e5.' },
+            { uci: 'd8e7', san: '3... Ve7', tr: 'Siyah Vb4+ planlıyor.', en: 'Black plans Qb4+.' },
+            { uci: 'd1d5', san: '4. Vd5!', tr: 'AKILLI VARYASYON! Hem e5 piyonunu korur hem de b4 şahını tamamen engeller.', en: 'Clever move defending e5 and stopping Qb4+!' },
+            { uci: 'f7f6', san: '4... f6', tr: 'Siyah e5 piyonunu sökmeye çalışır.', en: 'Black tries to undermine e5.' },
+            { uci: 'e5f6', san: '5. exf6', tr: 'Beyaz piyonu alır.', en: 'White trades pawns.' },
+            { uci: 'g8f6', san: '5... Af6', tr: 'Siyah vezire saldırır.', en: 'Black hits the queen.' },
+            { uci: 'd5d1', san: '6. Vd1', tr: 'Beyaz piyon fazlasıyla güvenli konuma çekilir!', en: 'White retreats safely with a clean extra pawn!' }
+          ]
+        }
       ]
     }
   ];
 
-  /* --- Minimal Satranç Motoru (Tahta & Yasal Hamle Doğrulama) --- */
+  /* --- Minimal Satranç Motoru --- */
   function parseFen(fen) {
     var parts = fen.split(' ');
     var rows = parts[0].split('/');
@@ -273,19 +580,27 @@
     return out;
   }
 
-  function stateAtPly(opening, plyCount) {
+  function stateAtPly(variation, plyCount) {
     var st = parseFen(START_FEN);
     var last = null;
     for (var i = 0; i < plyCount; i++) {
-      var u = opening.plies[i].uci;
+      var u = variation.plies[i].uci;
       var f = sqRC(u.slice(0, 2)), t = sqRC(u.slice(2, 4));
       var cap = st.b[t[0]][t[1]];
       st.b[t[0]][t[1]] = st.b[f[0]][f[1]];
       st.b[f[0]][f[1]] = null;
       st.w = !st.w;
-      last = { from: u.slice(0, 2), to: u.slice(2, 4), captured: cap, san: opening.plies[i].san };
+      last = { from: u.slice(0, 2), to: u.slice(2, 4), captured: cap, san: variation.plies[i].san };
     }
-    return { b: st.b, w: st.w, last: last, isCheck: inCheck(st.b, st.w), isMate: plyCount === opening.plies.length };
+    var chk = inCheck(st.b, st.w);
+    return {
+      b: st.b,
+      w: st.w,
+      last: last,
+      isCheck: chk,
+      isFinished: plyCount === variation.plies.length,
+      isMate: !!(variation.isMateLine && plyCount === variation.plies.length && chk)
+    };
   }
 
   function playMoveSound(moveObj) {
@@ -308,9 +623,15 @@
     if (diff === 'medium') return T('Orta', 'Medium');
     return T('Zor', 'Hard');
   }
+  function kindIcon(kind) {
+    if (kind === 'defense') return '🛡';
+    if (kind === 'variation') return '🔀';
+    return '⚔';
+  }
 
   var backdrop = null, fab = null;
   var activeOpening = null;
+  var activeVarIdx = 0;
   var mode = 'watch'; // 'watch' | 'practice'
   var ply = 0;
   var flipped = false;
@@ -319,6 +640,11 @@
   var wrongWarn = false;
   var replyTimer = null;
   var animating = false;
+
+  function curVar() {
+    if (!activeOpening) return null;
+    return activeOpening.variations[activeVarIdx] || activeOpening.variations[0];
+  }
 
   function clearReplyTimer() {
     if (replyTimer) { clearTimeout(replyTimer); replyTimer = null; }
@@ -339,7 +665,7 @@
     setTimeout(function () { if (wrap.parentNode) wrap.remove(); }, 1800);
   }
 
-  function animateSlide(boardEl, stageEl, uci, pieceCode, flip, onDone) {
+  function animateSlide(boardEl, stageEl, uci, pieceCode, onDone) {
     var fromSq = uci.slice(0, 2), toSq = uci.slice(2, 4);
     var fromEl = boardEl.querySelector('[data-sq="' + fromSq + '"]');
     var toEl = boardEl.querySelector('[data-sq="' + toSq + '"]');
@@ -360,10 +686,8 @@
     if (srcPiece) srcPiece.style.visibility = 'hidden';
 
     stageEl.appendChild(mover);
-    mover.getBoundingClientRect(); // force reflow
-    var dx = tr.left - fr.left;
-    var dy = tr.top - fr.top;
-    mover.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    mover.getBoundingClientRect();
+    mover.style.transform = 'translate(' + (tr.left - fr.left) + 'px, ' + (tr.top - fr.top) + 'px)';
 
     animating = true;
     setTimeout(function () {
@@ -423,11 +747,12 @@
 
     if (!activeOpening) {
       titleEl.textContent = T('En İyi Açılış Matları', 'Best Opening Mates');
-      subEl.textContent = T('İzle, öğren ve tahtada kendin dene', 'Watch, learn and practice on the board');
+      subEl.textContent = T('Matlar, karşı savunmalar ve varyasyonlar', 'Mates, counter-defenses & variations');
       renderList(body);
     } else {
+      var v = curVar();
       titleEl.textContent = isEN() ? activeOpening.nameEn : activeOpening.nameTr;
-      subEl.textContent = activeOpening.movesCount + ' ' + T('Hamle', 'Moves') + ' • ' + diffLabel(activeOpening.diff) + ' • ' + (activeOpening.playerSide === 'w' ? T('Beyaz ile oyna', 'Play as White') : T('Siyah ile oyna', 'Play as Black'));
+      subEl.textContent = (isEN() ? v.labelEn : v.labelTr) + ' • ' + (v.playerSide === 'w' ? T('Beyaz ile oyna', 'Play as White') : T('Siyah ile oyna', 'Play as Black'));
       renderTrainer(body);
     }
   }
@@ -436,12 +761,16 @@
     var done = loadDone();
     var grid = el('div', 'om-grid');
     OPENINGS.forEach(function (op) {
-      var card = el('button', 'om-card' + (done[op.id] ? ' done' : ''));
+      var doneCount = op.variations.filter(function (v) { return !!done[op.id + ':' + v.id]; }).length;
+      var allDone = doneCount === op.variations.length;
+      var card = el('button', 'om-card' + (allDone ? ' done' : ''));
       card.type = 'button';
 
       var top = el('div', 'om-card-top');
       top.appendChild(el('div', 'om-card-icon', op.icon));
-      if (done[op.id]) top.appendChild(el('span', 'om-done-badge', '✓ ' + T('Tamamlandı', 'Done')));
+      if (doneCount > 0) {
+        top.appendChild(el('span', 'om-done-badge', (allDone ? '✓ ' : '') + doneCount + '/' + op.variations.length));
+      }
       card.appendChild(top);
 
       var nameWrap = el('div');
@@ -452,14 +781,15 @@
       var meta = el('div', 'om-card-meta');
       meta.appendChild(el('span', 'om-pill moves', op.movesCount + ' ' + T('Hamle', 'Moves')));
       meta.appendChild(el('span', 'om-pill diff-' + op.diff, diffLabel(op.diff)));
-      meta.appendChild(el('span', 'om-pill ' + (op.playerSide === 'w' ? 'side-w' : 'side-b'), op.playerSide === 'w' ? '♔ ' + T('Beyaz', 'White') : '♚ ' + T('Siyah', 'Black')));
+      meta.appendChild(el('span', 'om-pill var-count', op.variations.length + ' ' + T('Hat', 'Lines')));
       card.appendChild(meta);
 
       card.onclick = function () {
         activeOpening = op;
+        activeVarIdx = 0;
         mode = 'watch';
         ply = 0;
-        flipped = op.playerSide === 'b';
+        flipped = curVar().playerSide === 'b';
         selectedSq = null;
         hintShown = false;
         wrongWarn = false;
@@ -473,39 +803,48 @@
 
   function startPracticeMode() {
     clearReplyTimer();
+    var v = curVar();
     mode = 'practice';
     ply = 0;
-    flipped = activeOpening.playerSide === 'b';
+    flipped = v.playerSide === 'b';
     selectedSq = null;
     hintShown = false;
     wrongWarn = false;
     render();
-    // Eğer oyuncu siyahsa beyazın ilk hamlesini otomatik oyna
-    if (activeOpening.playerSide === 'b' && activeOpening.plies.length > 0) {
+    if (v.playerSide === 'b' && v.plies.length > 0) {
       queueOpponentMove();
     }
   }
 
   function queueOpponentMove() {
     clearReplyTimer();
-    if (!activeOpening || ply >= activeOpening.plies.length) return;
+    var v = curVar();
+    if (!v || ply >= v.plies.length) return;
     replyTimer = setTimeout(function () {
-      if (!activeOpening || mode !== 'practice' || ply >= activeOpening.plies.length) return;
+      var cv = curVar();
+      if (!cv || mode !== 'practice' || ply >= cv.plies.length) return;
       var stage = backdrop && backdrop.querySelector('.om-board-stage');
       var boardEl = backdrop && backdrop.querySelector('.om-board');
-      var nextPly = activeOpening.plies[ply];
-      var st = stateAtPly(activeOpening, ply);
+      var nextPly = cv.plies[ply];
+      var st = stateAtPly(cv, ply);
       var f = sqRC(nextPly.uci.slice(0, 2));
       var pieceCode = st.b[f[0]][f[1]];
       if (stage && boardEl && pieceCode) {
-        animateSlide(boardEl, stage, nextPly.uci, pieceCode, flipped, function () {
+        animateSlide(boardEl, stage, nextPly.uci, pieceCode, function () {
           ply++;
-          var after = stateAtPly(activeOpening, ply);
+          var after = stateAtPly(cv, ply);
           playMoveSound({ captured: after.last && after.last.captured, san: nextPly.san });
           selectedSq = null;
           hintShown = false;
           wrongWarn = false;
-          render();
+          if (after.isFinished) {
+            markDone(activeOpening.id, cv.id);
+            render();
+            var stg = backdrop.querySelector('.om-board-stage');
+            if (stg) spawnConfetti(stg);
+          } else {
+            render();
+          }
         });
       } else {
         ply++;
@@ -516,13 +855,15 @@
 
   function renderTrainer(body) {
     var op = activeOpening;
-    var st = stateAtPly(op, ply);
-    var totalPlies = op.plies.length;
-    var isPlayerTurn = (st.w ? 'w' : 'b') === op.playerSide;
-    var expected = ply < totalPlies ? op.plies[ply] : null;
-    var practiceDone = mode === 'practice' && st.isMate;
+    var v = curVar();
+    var st = stateAtPly(v, ply);
+    var totalPlies = v.plies.length;
+    var isPlayerTurn = (st.w ? 'w' : 'b') === v.playerSide;
+    var expected = ply < totalPlies ? v.plies[ply] : null;
+    var practiceDone = mode === 'practice' && st.isFinished;
+    var done = loadDone();
 
-    // Üst çubuk: Listeye Dön + Tahtayı Çevir
+    // Üst çubuk
     var topbar = el('div', 'om-topbar');
     var backBtn = el('button', 'om-btn', '← ' + T('Listeye Dön', 'Back to List'));
     backBtn.type = 'button';
@@ -535,7 +876,31 @@
     topbar.appendChild(flipBtn);
     body.appendChild(topbar);
 
-    // Mod seçici: Adım Adım İzle / Kendin Dene
+    // Varyasyon / Karşı Savunma Seçici
+    if (op.variations.length > 1) {
+      var vbar = el('div', 'om-var-bar');
+      op.variations.forEach(function (vr, idx) {
+        var isDone = !!done[op.id + ':' + vr.id];
+        var pill = el('button', 'om-var-pill kind-' + vr.kind + (idx === activeVarIdx ? ' active' : ''));
+        pill.type = 'button';
+        pill.textContent = kindIcon(vr.kind) + ' ' + (isEN() ? vr.labelEn : vr.labelTr) + (isDone ? ' ✓' : '');
+        pill.onclick = function () {
+          clearReplyTimer();
+          activeVarIdx = idx;
+          ply = 0;
+          flipped = vr.playerSide === 'b';
+          selectedSq = null;
+          hintShown = false;
+          wrongWarn = false;
+          render();
+          if (mode === 'practice' && vr.playerSide === 'b') queueOpponentMove();
+        };
+        vbar.appendChild(pill);
+      });
+      body.appendChild(vbar);
+    }
+
+    // Mod seçici
     var tabs = el('div', 'om-mode-tabs');
     var wTab = el('button', 'om-mode-tab' + (mode === 'watch' ? ' active' : ''), '👁 ' + T('Adım Adım İzle', 'Watch Step-by-Step'));
     wTab.type = 'button';
@@ -561,7 +926,7 @@
     prog.appendChild(fill);
     body.appendChild(prog);
 
-    // Tahta sahnesi
+    // Tahta
     var stage = el('div', 'om-board-stage');
     var board = el('div', 'om-board');
     var legalTargets = [];
@@ -587,37 +952,31 @@
 
         var cell = el('div', cls);
         cell.setAttribute('data-sq', sqName);
-
         if (vc === 0) cell.appendChild(el('span', 'om-coord-r', String(8 - r)));
         if (vr === 7) cell.appendChild(el('span', 'om-coord-f', String.fromCharCode(97 + c)));
 
         var p = st.b[r][c];
-        if (p) {
-          cell.appendChild(el('span', 'om-piece ' + (isW(p) ? 'w' : 'b'), PIECE_SYM[p]));
-        }
-        if (legalTargets.indexOf(sqName) >= 0) {
-          cell.appendChild(el('span', 'om-dot' + (p ? ' cap' : '')));
-        }
+        if (p) cell.appendChild(el('span', 'om-piece ' + (isW(p) ? 'w' : 'b'), PIECE_SYM[p]));
+        if (legalTargets.indexOf(sqName) >= 0) cell.appendChild(el('span', 'om-dot' + (p ? ' cap' : '')));
 
-        if (mode === 'practice' && !st.isMate && isPlayerTurn) {
+        if (mode === 'practice' && !st.isFinished && isPlayerTurn) {
           (function (clickedSq, pieceHere) {
             cell.addEventListener('click', function () {
               if (animating) return;
               if (selectedSq && legalTargets.indexOf(clickedSq) >= 0) {
                 var attempted = selectedSq + clickedSq;
                 if (expected && attempted === expected.uci) {
-                  // Doğru hamle!
                   var srcRC = sqRC(selectedSq);
                   var movedPiece = st.b[srcRC[0]][srcRC[1]];
                   selectedSq = null;
                   hintShown = false;
                   wrongWarn = false;
-                  animateSlide(board, stage, attempted, movedPiece, flipped, function () {
+                  animateSlide(board, stage, attempted, movedPiece, function () {
                     ply++;
-                    var after = stateAtPly(op, ply);
+                    var after = stateAtPly(v, ply);
                     playMoveSound({ captured: after.last && after.last.captured, san: expected.san });
-                    if (after.isMate) {
-                      markDone(op.id);
+                    if (after.isFinished) {
+                      markDone(op.id, v.id);
                       render();
                       var stg = backdrop.querySelector('.om-board-stage');
                       if (stg) spawnConfetti(stg);
@@ -627,7 +986,6 @@
                     }
                   });
                 } else {
-                  // Yanlış hamle!
                   wrongWarn = true;
                   selectedSq = null;
                   render();
@@ -656,7 +1014,6 @@
     body.appendChild(stage);
 
     if (mode === 'watch') {
-      // Adım Adım İzle butonları
       var ctrls = el('div', 'om-controls');
       var prevBtn = el('button', 'om-btn', '◀ ' + T('Önceki Hamle', 'Previous Move'));
       prevBtn.type = 'button';
@@ -672,15 +1029,15 @@
       nextBtn.disabled = ply >= totalPlies;
       nextBtn.onclick = function () {
         if (ply >= totalPlies || animating) return;
-        var np = op.plies[ply];
+        var np = v.plies[ply];
         var f = sqRC(np.uci.slice(0, 2));
         var pieceCode = st.b[f[0]][f[1]];
-        animateSlide(board, stage, np.uci, pieceCode, flipped, function () {
+        animateSlide(board, stage, np.uci, pieceCode, function () {
           ply++;
-          var after = stateAtPly(op, ply);
+          var after = stateAtPly(v, ply);
           playMoveSound({ captured: after.last && after.last.captured, san: np.san });
           render();
-          if (after.isMate) {
+          if (after.isFinished) {
             var stg = backdrop.querySelector('.om-board-stage');
             if (stg) spawnConfetti(stg);
           }
@@ -690,30 +1047,33 @@
       ctrls.appendChild(nextBtn);
       body.appendChild(ctrls);
 
-      // Açıklama kutusu
-      var info = el('div', 'om-info' + (st.isMate ? ' ok' : ''));
+      var info = el('div', 'om-info' + (st.isFinished ? ' ok' : ''));
       var ih = el('div', 'om-info-head');
-      ih.appendChild(el('span', 'om-move-tag', ply > 0 ? op.plies[ply - 1].san : T('Başlangıç', 'Start')));
+      ih.appendChild(el('span', 'om-move-tag', ply > 0 ? v.plies[ply - 1].san : T('Başlangıç', 'Start')));
       ih.appendChild(el('span', '', ply + ' / ' + totalPlies));
       info.appendChild(ih);
       var txt = ply === 0
-        ? (isEN() ? op.descEn : op.descTr)
-        : (isEN() ? op.plies[ply - 1].en : op.plies[ply - 1].tr);
+        ? (isEN() ? v.descEn : v.descTr)
+        : (isEN() ? v.plies[ply - 1].en : v.plies[ply - 1].tr);
       info.appendChild(el('p', 'om-info-text', txt));
       body.appendChild(info);
     } else {
-      // Kendin Dene (Pratik) modu — açıklama gizli!
       var pInfo = el('div', 'om-info' + (practiceDone ? ' ok' : (wrongWarn ? ' warn' : '')));
       var ph = el('div', 'om-info-head');
-      ph.appendChild(el('span', 'om-move-tag', practiceDone ? T('MAT! 🎉', 'MATE! 🎉') : T('Pratik', 'Practice')));
+      var tag = practiceDone
+        ? (v.isMateLine ? T('MAT! 🎉', 'MATE! 🎉') : T('TAMAM! 🛡️', 'SOLVED! 🛡️'))
+        : T('Pratik', 'Practice');
+      ph.appendChild(el('span', 'om-move-tag', tag));
       ph.appendChild(el('span', '', ply + ' / ' + totalPlies));
       pInfo.appendChild(ph);
 
       if (practiceDone) {
-        pInfo.appendChild(el('p', 'om-info-text', T(
-          'Tebrikler! "' + op.nameTr + '" matını başarıyla tamamladın!',
-          'Congratulations! You completed ' + op.nameEn + '!'
-        )));
+        var winMsg = v.kind === 'defense'
+          ? T('Harika savunma! Mat tuzağını başarıyla bozdun!', 'Great defense! You successfully refuted the mate trap!')
+          : (v.isMateLine
+            ? T('Tebrikler! "' + op.nameTr + '" matını başarıyla tamamladın!', 'Congratulations! You completed ' + op.nameEn + '!')
+            : T('Tebrikler! Bu varyasyonu başarıyla tamamladın!', 'Congratulations! You completed this variation!'));
+        pInfo.appendChild(el('p', 'om-info-text', winMsg));
       } else if (wrongWarn) {
         pInfo.appendChild(el('p', 'om-info-text', T(
           'Bu hamle doğru değil, ipucu ister misin?',
@@ -728,10 +1088,9 @@
       } else if (!isPlayerTurn) {
         pInfo.appendChild(el('p', 'om-info-text', T('Rakip düşünüyor…', 'Opponent is playing…')));
       } else {
-        pInfo.appendChild(el('p', 'om-info-text', T(
-          'Sıradaki doğru hamleyi tahtada oyna!',
-          'Play the next correct move on the board!'
-        )));
+        pInfo.appendChild(el('p', 'om-info-text', v.kind === 'defense'
+          ? T('Matı engellemek için doğru savunma hamlesini oyna!', 'Play the right defensive move to stop the mate!')
+          : T('Sıradaki doğru hamleyi tahtada oyna!', 'Play the next correct move on the board!')));
         if (!hintShown) {
           var ia2 = el('div', 'om-info-actions');
           var hb2 = el('button', 'om-btn om-btn-hint', '💡 ' + T('İpucu', 'Hint'));
@@ -739,7 +1098,7 @@
           hb2.onclick = function () { hintShown = true; render(); };
           ia2.appendChild(hb2);
           pInfo.appendChild(ia2);
-        } else if (expected) {
+        } else {
           pInfo.appendChild(el('p', 'om-info-text', T(
             'Vurgulanan taşı sarı kareye oynat.',
             'Move the highlighted piece to the glowing square.'
@@ -749,7 +1108,6 @@
       body.appendChild(pInfo);
     }
 
-    // Her zaman erişilebilir alt butonlar: Tekrar Dene & Listeye Dön
     var footer = el('div', 'om-footer-actions');
     var retryBtn = el('button', 'om-btn', '↻ ' + T('Tekrar Dene', 'Try Again'));
     retryBtn.type = 'button';
@@ -760,7 +1118,7 @@
       hintShown = false;
       wrongWarn = false;
       render();
-      if (mode === 'practice' && op.playerSide === 'b') queueOpponentMove();
+      if (mode === 'practice' && v.playerSide === 'b') queueOpponentMove();
     };
     var listBtn = el('button', 'om-btn', '☰ ' + T('Listeye Dön', 'Opening List'));
     listBtn.type = 'button';
@@ -785,11 +1143,10 @@
     fab.onclick = openModal;
     document.body.appendChild(fab);
 
-    // Dil değişiminde buton etiketini güncelle
     var origCh = window.__chLang;
     if (typeof origCh === 'function' && !window.__omWrappedLang) {
       window.__omWrappedLang = true;
-      window.__chLang = function (v) {
+      window.__chLang = function () {
         var r = origCh.apply(this, arguments);
         setTimeout(updateFabLabel, 80);
         return r;

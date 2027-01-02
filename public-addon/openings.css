@@ -271,6 +271,52 @@
   box-shadow: inset 0 0 0 1px rgba(45, 212, 238, 0.35);
 }
 
+/* Varyasyon / Karşı Savunma Seçici */
+.om-var-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.om-var-pill {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.045);
+  color: #cbd5e1;
+  font: 700 11px system-ui, -apple-system, Roboto, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.om-var-pill.active.kind-mate {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fda4af;
+}
+.om-var-pill.active.kind-defense {
+  background: rgba(18, 239, 171, 0.18);
+  border-color: rgba(18, 239, 171, 0.55);
+  color: #6ee7b7;
+}
+.om-var-pill.active.kind-variation {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+.om-var-pill .om-vdot {
+  font-size: 10px;
+  opacity: 0.9;
+}
+.om-pill.var-count {
+  background: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
 /* Satranç Tahtası */
 .om-board-stage {
   position: relative;
