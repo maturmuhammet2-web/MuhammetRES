@@ -59,6 +59,79 @@
           ]
         },
         {
+          id: 'atk_g6',
+          kind: 'attack_var',
+          labelTr: 'Saldırı A (3... g6)',
+          labelEn: 'Attack A (3... g6)',
+          playerSide: 'w',
+          isMateLine: false,
+          blockedMate: true,
+          deviationPly: 5,
+          attackPlanTr: 'Rakip 3... g6 ile matı engelledi. Veziri f3 karesine çekip f7/h7 baskısını sürdür veya Af3/Fc4 ile gelişim üstünlüğünü koru.',
+          attackPlanEn: 'Opponent blocked mate with 3... g6. Retreat the queen to f3 to keep f7/h7 pressure or develop with Nf3/Bc4.',
+          descTr: 'Saldırı Notu: Rakip 3... g6 ile savunursa veziri geri çekip f7/h7 baskısını sürdür veya merkezden fil-at kombinasyonuna geç.',
+          descEn: 'Attack Note: If Black defends with 3... g6, retreat the queen to maintain f7/h7 pressure and keep developing.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez piyonuyla başla, vezir ve filin önünü aç.', en: 'Open the center for queen and bishop.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezde yanıt verir.', en: 'Black replies in the center.' },
+            { uci: 'd1h5', san: '2. Vh5', tr: 'Vezir e5 ve f7 karelerine baskı kurar.', en: 'Queen pressures e5 and f7.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah e5 piyonunu atla korur.', en: 'Black defends e5.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Fil f7 karesine nişan alır; mat tehdidi doğar.', en: 'Bishop targets f7, threatening mate.' },
+            { uci: 'g7g6', san: '3... g6', tr: 'SAPMA NOKTASI! Siyah matı engelledi ve vezire saldırdı.', en: 'DEVIATION POINT! Black blocks mate and attacks the queen.' },
+            { uci: 'h5f3', san: '4. Vf3', tr: 'Veziri f3 karesine çekerek f7 mat tehdidini yeniden kur!', en: 'Retreat to f3 to renew the f7 mate threat!' },
+            { uci: 'g8f6', san: '4... Af6', tr: 'Siyah f7 karesini atla kapatır.', en: 'Black blocks the f7 threat with the knight.' },
+            { uci: 'g1e2', san: '5. Ae2', tr: 'Saldırı devam planı: Af3/d3 ve kısa rok ile merkezde sağlam üstünlük kur.', en: 'Continuation plan: develop Ne2/d3 and castle safely.' }
+          ]
+        },
+        {
+          id: 'atk_qe7',
+          kind: 'attack_var',
+          labelTr: 'Saldırı B (3... Ve7)',
+          labelEn: 'Attack B (3... Qe7)',
+          playerSide: 'w',
+          isMateLine: false,
+          blockedMate: true,
+          deviationPly: 5,
+          attackPlanTr: 'Rakip 3... Ve7 ile f7 karesini korudu. 4. Af3 ile gelişimi hızlandır, ardından kısa rok ve merkez kontrolüyle üstünlüğü sürdür.',
+          attackPlanEn: 'Opponent defended f7 with 3... Qe7. Speed up development with 4. Nf3, then castle and control the center.',
+          descTr: 'Saldırı Notu: Rakip 3... Ve7 ile veziri korursa 4. Af3 ile gelişimi hızlandır ve kısa rok/merkez kontrolüne geç.',
+          descEn: 'Attack Note: Against 3... Qe7, accelerate development with 4. Nf3 and aim for kingside castling.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez piyonuyla başla.', en: 'Open with the king pawn.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezde eşitlik arar.', en: 'Black contests the center.' },
+            { uci: 'd1h5', san: '2. Vh5', tr: 'Erken vezir baskısı.', en: 'Early queen pressure.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah e5 piyonunu korur.', en: 'Black protects e5.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'f7 mat tehdidi.', en: 'Threatens Qxf7#.' },
+            { uci: 'd8e7', san: '3... Ve7', tr: 'SAPMA NOKTASI! Siyah vezirle hem f7 hem e5 karesini korudu.', en: 'DEVIATION POINT! Black defends f7 and e5 with the queen.' },
+            { uci: 'g1f3', san: '4. Af3', tr: 'Gelişimi hızlandır! Siyah filinin önünü kapattığı için rahat oyun elde edersin.', en: 'Accelerate development! Black blocked their own bishop.' },
+            { uci: 'g8f6', san: '4... Af6', tr: 'Siyah vezire saldırarak gelişir.', en: 'Black attacks the queen.' },
+            { uci: 'h5h4', san: '5. Vh4', tr: 'Veziri güvene al; kısa rok ve d3 ile güçlü merkez planı hazır.', en: 'Keep the queen active and prepare castling with d3.' }
+          ]
+        },
+        {
+          id: 'atk_classic',
+          kind: 'attack_var',
+          labelTr: 'Saldırı C (Fc4 + Af3 + Ag5)',
+          labelEn: 'Attack C (Bc4 + Nf3 + Ng5)',
+          playerSide: 'w',
+          isMateLine: false,
+          blockedMate: false,
+          deviationPly: 2,
+          attackPlanTr: 'Klasik fil-at saldırısı: 4. Ag5 ile f7 karesine çifte baskı kur (Fried Liver / Traxler öncesi saldırı fikri).',
+          attackPlanEn: 'Classical bishop-knight attack: double up on f7 with 4. Ng5 (pre-Fried Liver / Traxler attack).',
+          descTr: 'Saldırı Notu: Klasik Fil + At Alternatifi — 2. Fc4, 3. Af3, 4. Ag5 ile f7 karesine çifte baskı.',
+          descEn: 'Attack Note: Classical Bishop + Knight alternative — 2. Bc4, 3. Nf3, 4. Ng5 doubling on f7.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez piyonuyla başla.', en: 'Start with e4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah e5 oynar.', en: 'Black plays e5.' },
+            { uci: 'f1c4', san: '2. Fc4', tr: 'SAPMA NOKTASI! Erken vezir yerine fili f7 çaprazına geliştir.', en: 'DEVIATION POINT! Develop the bishop first instead of the queen.' },
+            { uci: 'g8f6', san: '2... Af6', tr: 'Siyah merkezdeki e4 piyonuna baskı yapar.', en: 'Black attacks e4.' },
+            { uci: 'g1f3', san: '3. Af3', tr: 'Atı geliştirerek e5 piyonunu hedef al.', en: 'Develop the knight and attack e5.' },
+            { uci: 'b8c6', san: '3... Ac6', tr: 'Siyah e5 piyonunu korur.', en: 'Black defends e5.' },
+            { uci: 'f3g5', san: '4. Ag5!', tr: 'Fil ve at f7 karesine çifte baskı kurdu! Fried Liver saldırısının temeli.', en: 'Bishop and knight double on f7! The heart of the Fried Liver Attack.' }
+          ]
+        },
+        {
           id: 'def_g6',
           kind: 'defense',
           labelTr: 'Savunma (3... g6!)',
@@ -145,6 +218,29 @@
           ]
         },
         {
+          id: 'atk_early',
+          kind: 'attack_var',
+          labelTr: 'Saldırı (Erken Baskı)',
+          labelEn: 'Attack (Early Pressure)',
+          playerSide: 'w',
+          isMateLine: false,
+          blockedMate: true,
+          deviationPly: 6,
+          attackPlanTr: 'Rakip f7 matını savundu. 4. Ag5 ile d7/f7 çaprazını zorlamaya devam et ve taş üstünlüğü/gelişim avantajını koru.',
+          attackPlanEn: 'Opponent defended the f7 mate. Keep pressuring d7/f7 with 4. Ng5 and maintain your development edge.',
+          descTr: 'Saldırı Notu: Erken kanat saldırısı — f7 ve d7 çaprazını Ag5 ile zorla.',
+          descEn: 'Attack Note: Early flank pressure — challenge the f7 and d7 squares with Ng5.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez piyonuyla başla.', en: 'Open with the king pawn.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah merkezde yanıt verir.', en: 'Black responds in the center.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'Atı geliştirerek e5 piyonuna saldır.', en: 'Develop the knight attacking e5.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah e5 piyonunu korur.', en: 'Black defends e5.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Fil f7 karesine baskı kurar.', en: 'Bishop targets the weak f7 square.' },
+            { uci: 'g8f6', san: '3... Af6', tr: 'Siyah gelişmeye devam eder.', en: 'Black develops the kingside knight.' },
+            { uci: 'f3g5', san: '4. Ag5!', tr: 'SAPMA NOKTASI! Vezir matı yerine 4. Ag5 ile d7/f7 çaprazını zorla.', en: 'DEVIATION POINT! Force the f7/d7 squares with 4. Ng5.' }
+          ]
+        },
+        {
           id: 'def_e3',
           kind: 'defense',
           labelTr: 'Savunma (2. e3)',
@@ -213,6 +309,33 @@
             { uci: 'c4f7', san: '6. Fxf7+', tr: 'Fil f7 karesinden şah çeker; at e5 karesinden fili korur.', en: 'The bishop checks on f7, protected by the knight.' },
             { uci: 'e8e7', san: '6... Şe7', tr: 'Siyah şahın gidebileceği tek kare e7.', en: 'Black is forced to play Ke7.' },
             { uci: 'c3d5', san: '7. Ad5#', tr: 'ŞAH MAT! İki at ve fil muhteşem bir işbirliğiyle matı tamamlar.', en: 'CHECKMATE! The two knights and bishop seal the win.' }
+          ]
+        },
+        {
+          id: 'atk_dxe5',
+          kind: 'attack_var',
+          labelTr: 'Sapma (5... dxe5 → 6. Vxg4)',
+          labelEn: 'Deviation (5... dxe5 → 6. Qxg4)',
+          playerSide: 'w',
+          isMateLine: false,
+          blockedMate: true,
+          deviationPly: 9,
+          attackPlanTr: 'Rakip 5... dxe5 ile vezir fedasını reddetti. 6. Vxg4 ile fili (ve piyonu) kazanarak taş üstünlüğü ve açık hat saldırısıyla devam et!',
+          attackPlanEn: 'Opponent declined the queen trap with 5... dxe5. Capture the bishop with 6. Qxg4 for a winning material edge and open-file attack!',
+          descTr: 'Saldırı Notu: Rakip 5... dxe5 alırsa 6. Vxg4 ile taş kazancı ve açık hat saldırısına geç.',
+          descEn: 'Attack Note: If Black captures 5... dxe5, play 6. Qxg4 to win material with an open-file attack.',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez piyonuyla başla.', en: 'Open with the king pawn.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah e5 oynar.', en: 'Black plays e5.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'At e5 piyonuna saldırır.', en: 'Knight attacks e5.' },
+            { uci: 'd7d6', san: '2... d6', tr: 'Siyah Philidor Savunması ile e5 piyonunu korur.', en: 'Black guards e5 with d6.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'Fil f7 karesine baskı yapar.', en: 'Bishop aims at f7.' },
+            { uci: 'c8g4', san: '3... Fg4', tr: 'Siyah atı açmaza alır.', en: 'Black pins the knight.' },
+            { uci: 'b1c3', san: '4. Ac3', tr: 'Beyaz bir taş daha geliştirir.', en: 'White develops Nc3.' },
+            { uci: 'g7g6', san: '4... g6', tr: 'Siyah yavaş kalır.', en: 'Black plays slowly.' },
+            { uci: 'f3e5', san: '5. Axe5!', tr: 'Vezir fedası tuzağı kuruldu!', en: 'Queen sacrifice trap is set!' },
+            { uci: 'd6e5', san: '5... dxe5', tr: 'SAPMA NOKTASI! Siyah veziri almak yerine atı aldı.', en: 'DEVIATION POINT! Black declined the queen and took the knight.' },
+            { uci: 'd1g4', san: '6. Vxg4!', tr: 'Harika devam! g4 filini alarak net taş üstünlüğü ve açık hat saldırısı elde ettin.', en: 'Great follow-up! Win the g4 bishop and keep the open-file attack.' }
           ]
         },
         {
@@ -670,6 +793,7 @@
   }
   function kindIcon(kind) {
     if (kind === 'defense') return '🛡';
+    if (kind === 'attack_var') return '🔥';
     if (kind === 'variation') return '🔀';
     return '⚔';
   }
@@ -921,8 +1045,36 @@
     topbar.appendChild(flipBtn);
     body.appendChild(topbar);
 
-    // Varyasyon / Karşı Savunma Seçici
+    // Varyasyon / Saldırı Varyasyonları & Karşı Savunma Seçici
     if (op.variations.length > 1) {
+      var vwrap = el('div', 'om-var-section');
+      var vhead = el('div', 'om-var-head');
+      vhead.appendChild(el('span', 'om-var-title', T('Saldırı Varyasyonları & Alternatif Planlar', 'Attacking Variations & Plans')));
+      var firstAtkIdx = -1;
+      for (var ai = 0; ai < op.variations.length; ai++) {
+        if (op.variations[ai].kind === 'attack_var') { firstAtkIdx = ai; break; }
+      }
+      if (firstAtkIdx >= 0) {
+        var isOnMain = activeVarIdx === 0;
+        var toggleBtn = el('button', 'om-var-toggle', isOnMain
+          ? ('⇄ ' + T('Varyasyona Geç', 'Switch to Variation'))
+          : ('⇄ ' + T('Ana Hatta Dön', 'Back to Main Line')));
+        toggleBtn.type = 'button';
+        toggleBtn.onclick = function () {
+          clearReplyTimer();
+          activeVarIdx = isOnMain ? firstAtkIdx : 0;
+          ply = 0;
+          flipped = op.variations[activeVarIdx].playerSide === 'b';
+          selectedSq = null;
+          hintShown = false;
+          wrongWarn = false;
+          render();
+          if (mode === 'practice' && op.variations[activeVarIdx].playerSide === 'b') queueOpponentMove();
+        };
+        vhead.appendChild(toggleBtn);
+      }
+      vwrap.appendChild(vhead);
+
       var vbar = el('div', 'om-var-bar');
       op.variations.forEach(function (vr, idx) {
         var isDone = !!done[op.id + ':' + vr.id];
@@ -942,7 +1094,8 @@
         };
         vbar.appendChild(pill);
       });
-      body.appendChild(vbar);
+      vwrap.appendChild(vbar);
+      body.appendChild(vwrap);
     }
 
     // Mod seçici
@@ -982,6 +1135,10 @@
     var checkedKingSq = st.isCheck ? (function () { var k = findK(st.b, st.w); return k ? rcSq(k[0], k[1]) : null; })() : null;
     var hintFrom = (mode === 'practice' && hintShown && expected) ? expected.uci.slice(0, 2) : null;
     var hintTo = (mode === 'practice' && hintShown && expected) ? expected.uci.slice(2, 4) : null;
+    var hasDeviation = typeof v.deviationPly === 'number';
+    var atDeviation = hasDeviation && ply === v.deviationPly + 1;
+    var devSqFrom = atDeviation && v.plies[v.deviationPly] ? v.plies[v.deviationPly].uci.slice(0, 2) : null;
+    var devSqTo = atDeviation && v.plies[v.deviationPly] ? v.plies[v.deviationPly].uci.slice(2, 4) : null;
 
     for (var vr = 0; vr < 8; vr++) {
       for (var vc = 0; vc < 8; vc++) {
@@ -990,6 +1147,7 @@
         var sqName = rcSq(r, c);
         var cls = 'om-sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
         if (st.last && (sqName === st.last.from || sqName === st.last.to)) cls += ' last';
+        if (devSqFrom === sqName || devSqTo === sqName) cls += ' deviation';
         if (selectedSq === sqName) cls += ' sel';
         if (hintFrom === sqName) cls += ' hint-from';
         if (hintTo === sqName) cls += ' hint-to';
@@ -1092,9 +1250,17 @@
       ctrls.appendChild(nextBtn);
       body.appendChild(ctrls);
 
-      var info = el('div', 'om-info' + (st.isFinished ? ' ok' : ''));
+      var info = el('div', 'om-info' + (st.isFinished ? ' ok' : (atDeviation ? ' dev' : '')));
       var ih = el('div', 'om-info-head');
-      ih.appendChild(el('span', 'om-move-tag', ply > 0 ? v.plies[ply - 1].san : T('Başlangıç', 'Start')));
+      var headLeft = el('div', 'om-info-badges');
+      headLeft.appendChild(el('span', 'om-move-tag', ply > 0 ? v.plies[ply - 1].san : T('Başlangıç', 'Start')));
+      if (v.kind === 'attack_var') {
+        headLeft.appendChild(el('span', 'om-note-badge', T('Saldırı Notu', 'Attack Note')));
+      }
+      if (atDeviation) {
+        headLeft.appendChild(el('span', 'om-dev-badge', T('Sapma Noktası', 'Deviation Point')));
+      }
+      ih.appendChild(headLeft);
       ih.appendChild(el('span', '', ply + ' / ' + totalPlies));
       info.appendChild(ih);
       var txt = ply === 0
@@ -1102,6 +1268,13 @@
         : (isEN() ? v.plies[ply - 1].en : v.plies[ply - 1].tr);
       info.appendChild(el('p', 'om-info-text', txt));
       body.appendChild(info);
+
+      if (v.blockedMate && hasDeviation && ply >= v.deviationPly + 1) {
+        var bmCard = el('div', 'om-blocked-card');
+        bmCard.appendChild(el('div', 'om-blocked-title', T('🛡 Mat engellendi — Saldırı devam planına geç', '🛡 Mate blocked — Switch to continuation plan')));
+        bmCard.appendChild(el('p', 'om-blocked-text', isEN() ? v.attackPlanEn : v.attackPlanTr));
+        body.appendChild(bmCard);
+      }
     } else {
       var pInfo = el('div', 'om-info' + (practiceDone ? ' ok' : (wrongWarn ? ' warn' : '')));
       var ph = el('div', 'om-info-head');
@@ -1151,6 +1324,13 @@
         }
       }
       body.appendChild(pInfo);
+
+      if (v.blockedMate && hasDeviation && ply >= v.deviationPly + 1) {
+        var bmCardP = el('div', 'om-blocked-card');
+        bmCardP.appendChild(el('div', 'om-blocked-title', T('🛡 Mat engellendi — Saldırı devam planına geç', '🛡 Mate blocked — Switch to continuation plan')));
+        bmCardP.appendChild(el('p', 'om-blocked-text', isEN() ? v.attackPlanEn : v.attackPlanTr));
+        body.appendChild(bmCardP);
+      }
     }
 
     var footer = el('div', 'om-footer-actions');
