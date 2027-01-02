@@ -97,6 +97,25 @@
             { uci: 'g1f3', san: '4. Af3', tr: 'Beyaz gelişmeye çalışır.', en: 'White develops the knight.' },
             { uci: 'g8f6', san: '4... Af6!', tr: 'Siyah vezire saldırarak gelişir ve üstünlüğü alır!', en: 'Black attacks the queen with rapid development!' }
           ]
+        },
+        {
+          id: 'var_bc4',
+          kind: 'variation',
+          labelTr: 'Saldırı (2. Fc4)',
+          labelEn: 'Attack (2. Bc4)',
+          playerSide: 'w',
+          isMateLine: true,
+          descTr: 'Aynı çoban matı tuzağını önce fili (2. Fc4), sonra veziri (3. Vh5) çıkarak kur!',
+          descEn: 'Set the exact same mate trap by developing the bishop (2. Bc4) before the queen!',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Merkez açılışı.', en: 'King pawn opening.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah simetrik yanıt verir.', en: 'Black mirrors with e5.' },
+            { uci: 'f1c4', san: '2. Fc4', tr: 'Önce fil çıkarak f7 karesine baskı başlatılır.', en: 'Develop the bishop first to eye f7.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah gelişmeye devam eder.', en: 'Black develops the knight.' },
+            { uci: 'd1h5', san: '3. Vh5', tr: 'Şimdi vezir devreye girip 4. Vxf7# matını tehdit eder!', en: 'Now the queen joins to threaten Qxf7#!' },
+            { uci: 'g8f6', san: '3... Af6??', tr: 'Siyah vezire saldırır ama f7 piyonunu unutur.', en: 'Black chases the queen and drops f7.' },
+            { uci: 'h5f7', san: '4. Vxf7#', tr: 'ŞAH MAT! Fil destekli çoban matı!', en: 'CHECKMATE! Bishop-supported Scholar’s Mate!' }
+          ]
         }
       ]
     },
@@ -390,6 +409,32 @@
             { uci: 'd7d6', san: '5... d6', tr: 'Siyah filinin yolunu açar.', en: 'Black opens the bishop.' },
             { uci: 'd1b3', san: '6. Vb3!', tr: 'Beyaz f7 karesine büyük baskı kurar; tüm avantaj Beyazda!', en: 'White pressures f7 with a strong advantage!' },
             { uci: 'd8f6', san: '6... Vf6', tr: 'Siyah savunmaya çekilmek zorunda kalır.', en: 'Black is pushed onto the defensive.' }
+          ]
+        },
+        {
+          id: 'var_qe2',
+          kind: 'variation',
+          labelTr: 'Saldırı (7. Ve2?)',
+          labelEn: 'Attack (7. Qe2?)',
+          playerSide: 'b',
+          isMateLine: false,
+          descTr: 'Beyaz 7. Fe2 yerine veziri kapatırsa (7. Ve2??) Siyah atla veziri kazanır!',
+          descEn: 'If White blocks with the queen (7. Qe2??), Black wins the queen with Nxe2!',
+          plies: [
+            { uci: 'e2e4', san: '1. e4', tr: 'Beyaz e4 ile başlar.', en: 'White opens e4.' },
+            { uci: 'e7e5', san: '1... e5', tr: 'Siyah e5 oynar.', en: 'Black replies e5.' },
+            { uci: 'g1f3', san: '2. Af3', tr: 'Beyaz e5 piyonuna saldırır.', en: 'White attacks e5.' },
+            { uci: 'b8c6', san: '2... Ac6', tr: 'Siyah e5 piyonunu korur.', en: 'Black defends e5.' },
+            { uci: 'f1c4', san: '3. Fc4', tr: 'İtalyan açılışı.', en: 'Italian Game.' },
+            { uci: 'c6d4', san: '3... Ad4!', tr: 'Blackburn tuzağı kurulur.', en: 'The trap is set.' },
+            { uci: 'f3e5', san: '4. Axe5??', tr: 'Beyaz yeme kanar.', en: 'White takes the bait.' },
+            { uci: 'd8g5', san: '4... Vg5!', tr: 'At ve g2 piyonuna çifte saldırı.', en: 'Double attack on Ne5 and g2.' },
+            { uci: 'e5f7', san: '5. Axf7??', tr: 'Beyaz yanlış karşı saldırıya geçer.', en: 'White miscalculates Nxf7.' },
+            { uci: 'g5g2', san: '5... Vxg2', tr: 'Siyah g2 piyonunu alır.', en: 'Black grabs g2.' },
+            { uci: 'h1f1', san: '6. Kf1', tr: 'Beyaz kaleyi kaçırır.', en: 'White saves the rook.' },
+            { uci: 'g2e4', san: '6... Vxe4+', tr: 'Vezir e4 karesinden şah çeker.', en: 'Check on e4.' },
+            { uci: 'd1e2', san: '7. Ve2??', tr: 'Büyük hata! Beyaz matı önleyeyim derken vezirini bırakır.', en: 'Blunder! Blocking with the queen drops it.' },
+            { uci: 'd4e2', san: '7... Axe2!', tr: 'VEZİR KAZANILDI! Siyah ezici üstünlükle oyunu kazanır!', en: 'QUEEN WON! Black has a crushing advantage!' }
           ]
         }
       ]
