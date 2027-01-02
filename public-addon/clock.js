@@ -1,15 +1,16 @@
-/* Satranç — Chess.com Tarzı Oyun Saati */
+/* Satranç — Chess.com Tarzı Yeni Oyun & Oyun Saati */
 (function () {
   if (window.__satrancClockLoaded) return;
   window.__satrancClockLoaded = true;
 
   var KEY = 'satranc-clock-preset';
   var PRESETS = [
-    { id: '1+0', label: '1+0', base: 60, inc: 0 },
+    { id: '1+0', label: '1 dk', base: 60, inc: 0 },
     { id: '3+2', label: '3+2', base: 180, inc: 2 },
-    { id: '5+0', label: '5+0', base: 300, inc: 0 },
-    { id: '10+0', label: '10+0', base: 600, inc: 0 },
-    { id: 'off', label: '∞', base: 0, inc: 0 }
+    { id: '5+0', label: '5 dk', base: 300, inc: 0 },
+    { id: '10+0', label: '10 dk', base: 600, inc: 0 },
+    { id: '15+10', label: '15+10', base: 900, inc: 10 },
+    { id: 'off', label: '∞ Süresiz', base: 0, inc: 0 }
   ];
 
   var presetId = '10+0';
@@ -33,7 +34,9 @@
   };
   var timer = null;
   var ac = null;
-  var fab = null, panel = null, topBadge = null, botBadge = null, flagBanner = null;
+  var bypassStart = false;
+  var pendingStartBtn = null;
+  var panel = null, topBadge = null, botBadge = null, flagBanner = null;
 
   function beep(low) {
     try {
@@ -107,18 +110,10 @@
     updateUI();
   }
 
-  function toggleRun() {
-    if (state.running) { stopLoop(); updateUI(); }
-    else startClock();
-  }
-
   function updateUI() {
     var p = getPreset();
     var timed = p.id !== 'off';
 
-    if (fab) {
-      fab.textContent = timed ? ('⏱ ' + p.label) : '⏱ Süresiz';
-    }
     if (topBadge && botBadge) {
       var show = state.visible && timed;
       topBadge.classList.toggle('visible', show);
@@ -142,23 +137,16 @@
       }
     }
     if (panel) {
+      var lbl = panel.querySelector('#ck-selected-label');
+      if (lbl) lbl.textContent = p.label;
       panel.querySelectorAll('.ck-preset').forEach(function (b) {
         b.classList.toggle('active', b.getAttribute('data-id') === presetId);
       });
-      var runBtn = panel.querySelector('#ck-run');
-      if (runBtn) runBtn.textContent = state.running ? '⏸ Duraklat' : '▶ Başlat';
     }
   }
 
   function build() {
-    fab = document.createElement('button');
-    fab.type = 'button';
-    fab.className = 'ck-fab';
-    fab.id = 'ck-fab-btn';
-    fab.onclick = function () { panel.classList.add('open'); updateUI(); };
-    document.body.appendChild(fab);
-
-    // Chess.com tarzı iki köşe saat rozeti
+    // Chess.com tarzı iki köşe saat rozeti (maçta görünür, YouTube butonuna değmez)
     topBadge = document.createElement('button');
     topBadge.type = 'button';
     topBadge.className = 'ck-badge ck-badge-top';
@@ -175,55 +163,79 @@
     flagBanner.className = 'ck-flag-banner';
     document.body.appendChild(flagBanner);
 
+    // Chess.com tarzı "Yeni Oyun" ekranı (Başlat'a basınca açılır)
     panel = document.createElement('div');
     panel.className = 'ck-panel';
     panel.innerHTML =
-      '<div class="ck-card">' +
-      '  <div class="ck-head">' +
-      '    <h3 class="ck-title">⏱ Süre Ayarı</h3>' +
-      '    <button type="button" class="ck-close" id="ck-close">Kapat</button>' +
-      '  </div>' +
-      '  <div class="ck-presets">' +
+      '<div class="ck-topbar">' +
+      '  <button type="button" class="ck-back" id="ck-back" aria-label="Geri">←</button>' +
+      '  <h3 class="ck-title">♟ Yeni Oyun</h3>' +
+      '</div>' +
+      '<div class="ck-body">' +
+      '  <button type="button" class="ck-select-row" id="ck-drop-btn">' +
+      '    <span class="ck-select-left"><span>⏱</span><span id="ck-selected-label">10 dk</span></span>' +
+      '    <span class="ck-chev">▾</span>' +
+      '  </button>' +
+      '  <div class="ck-presets" id="ck-presets">' +
       PRESETS.map(function (p) {
         return '<button type="button" class="ck-preset" data-id="' + p.id + '">' + p.label + '</button>';
       }).join('') +
       '  </div>' +
-      '  <div class="ck-actions">' +
-      '    <button type="button" class="ck-btn primary" id="ck-run">▶ Başlat</button>' +
-      '    <button type="button" class="ck-btn" id="ck-switch">⇄ Sıra Geç</button>' +
-      '    <button type="button" class="ck-btn" id="ck-reset">↻ Sıfırla</button>' +
-      '  </div>' +
-      '  <p class="ck-note">Maç başlayınca saatler Chess.com gibi köşede görünür. Sıra geçmek için saate dokun.</p>' +
+      '  <button type="button" class="ck-start-btn" id="ck-go">Oyunu Başlatın</button>' +
+      '  <p class="ck-note">Maç başladığında saatler sağ köşede görünür.</p>' +
       '</div>';
 
-    panel.addEventListener('click', function (e) { if (e.target === panel) panel.classList.remove('open'); });
-    panel.querySelector('#ck-close').onclick = function () { panel.classList.remove('open'); };
-    panel.querySelector('#ck-run').onclick = function () { state.visible = true; toggleRun(); panel.classList.remove('open'); };
-    panel.querySelector('#ck-switch').onclick = switchTurn;
-    panel.querySelector('#ck-reset').onclick = resetClock;
+    var presetsEl = panel.querySelector('#ck-presets');
+    panel.querySelector('#ck-back').onclick = function () {
+      panel.classList.remove('open');
+      pendingStartBtn = null;
+    };
+    panel.querySelector('#ck-drop-btn').onclick = function () {
+      presetsEl.classList.toggle('open');
+    };
     panel.querySelectorAll('.ck-preset').forEach(function (b) {
       b.onclick = function () {
         presetId = b.getAttribute('data-id');
         try { localStorage.setItem(KEY, presetId); } catch (e) {}
-        state.visible = presetId !== 'off';
+        presetsEl.classList.remove('open');
         resetClock();
       };
     });
+    panel.querySelector('#ck-go').onclick = function () {
+      panel.classList.remove('open');
+      var p = getPreset();
+      resetClock();
+      if (p.id !== 'off') {
+        state.visible = true;
+        startClock();
+      } else {
+        state.visible = false;
+        updateUI();
+      }
+      if (pendingStartBtn) {
+        var btnToClick = pendingStartBtn;
+        pendingStartBtn = null;
+        bypassStart = true;
+        btnToClick.click();
+        setTimeout(function () { bypassStart = false; }, 100);
+      }
+    };
     document.body.appendChild(panel);
     updateUI();
 
     document.addEventListener('click', function (e) {
+      if (bypassStart) return;
       var btn = e.target && e.target.closest ? e.target.closest('button') : null;
-      if (!btn || panel.contains(btn) || btn === fab || btn === topBadge || btn === botBadge) return;
+      if (!btn || panel.contains(btn) || btn === topBadge || btn === botBadge) return;
       if (btn.closest('.om-backdrop') || btn.closest('.hs-bg')) return;
       var txt = (btn.textContent || '').trim();
       if (/^(başlat|start|maça başla)/i.test(txt)) {
-        var p = getPreset();
-        if (p.id !== 'off') {
-          resetClock();
-          state.visible = true;
-          startClock();
-        }
+        e.preventDefault();
+        e.stopPropagation();
+        pendingStartBtn = btn;
+        presetsEl.classList.remove('open');
+        panel.classList.add('open');
+        updateUI();
       }
     }, true);
   }
